@@ -20,6 +20,7 @@ internal static partial class CommandLine
             ["--sensorvergleich"] = new(SensorCompare.Run),
             ["--bilddiagnose"] = new(PresentDiagnose.Run),
             ["--gegenprobe"] = new(CrossCheck.Run),
+            ["--auswerten"] = new(Evaluate.Run),
             ["--textdatei"] = new(RewriteTexts),
         };
         AddDevTools(tools);

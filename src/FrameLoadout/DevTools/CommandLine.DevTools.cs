@@ -17,7 +17,6 @@ internal static partial class CommandLine
         tools["--overlaytest"] = new(_ => OverlayCheck());
         tools["--tontest"] = new(_ => ToneCheck());
         tools["--spannungstest"] = new(_ => NvApiVoltage.Probe(Output("spannungstest.txt")));
-        tools["--auswerten"] = new(Evaluate.Run);
         tools["--lastfenster"] = new(LoadWindow.Show, EndsItself: true);
     }
 
