@@ -177,7 +177,7 @@
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                         </Canvas>
                     </Viewbox>
-                    <TextBlock x:Name="GpuName" Grid.Column="1" Text="Grafikkarte" FontFamily="Segoe UI Semibold" FontSize="13"
+                    <TextBlock x:Name="GpuName" Grid.Column="1" Text="{ui:Tr 'Grafikkarte', 'Graphics card'}" FontFamily="Segoe UI Semibold" FontSize="13"
                                Foreground="{DynamicResource Akzent}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <Border x:Name="RecPanel" Grid.Column="2" Background="#33FF3B3B" CornerRadius="9" Padding="7,1,8,2"
                             Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
@@ -193,12 +193,12 @@
                             <ColumnDefinition Width="36" />
                         </Grid.ColumnDefinitions>
                         <Slider x:Name="OpacityBar" Style="{StaticResource Regler}" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10"
-                                ToolTip="Deckkraft des Hintergrunds" ValueChanged="OpacityBar_ValueChanged" />
+                                ToolTip="{ui:Tr 'Deckkraft des Hintergrunds', 'Background opacity'}" ValueChanged="OpacityBar_ValueChanged" />
                         <TextBlock x:Name="OpacityLabel" Grid.Column="1" Text="90 %" Foreground="#D5DAE0" FontFamily="Bahnschrift" FontSize="12"
                                    HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
                     <Button x:Name="LockBtn" Grid.Column="3" Style="{StaticResource Schloss}" Content="&#xE72E;" Opacity="0.45" Margin="7,0,-5,0"
-                            Click="LockBtn_Click" ToolTip="Entsperren: verschieben, Größe und Deckkraft ändern" />
+                            Click="LockBtn_Click" ToolTip="{ui:Tr 'Entsperren: verschieben, Größe und Deckkraft ändern', 'Unlock: move, resize, change opacity'}" />
                 </Grid>
 
                 <!-- FPS groß + Durchschnitt und Lows -->
@@ -221,17 +221,17 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Ø FPS" Style="{StaticResource Lbl}" HorizontalAlignment="Right" />
+                            <TextBlock Text="{ui:Tr 'Ø FPS', 'AVG FPS'}" Style="{StaticResource Lbl}" HorizontalAlignment="Right" />
                             <TextBlock x:Name="AvgText" Style="{StaticResource Val}" FontSize="17" HorizontalAlignment="Right" />
                         </StackPanel>
                         <Rectangle Grid.Column="1" Width="1" Fill="#1FFFFFFF" Margin="0,2" HorizontalAlignment="Center" />
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="1 % LOW" Style="{StaticResource Lbl}" HorizontalAlignment="Right" />
+                            <TextBlock Text="{ui:Tr '1 % LOW', '1% LOW'}" Style="{StaticResource Lbl}" HorizontalAlignment="Right" />
                             <TextBlock x:Name="Low1Text" Style="{StaticResource Val}" FontSize="17" HorizontalAlignment="Right" />
                         </StackPanel>
                         <Rectangle Grid.Column="3" Width="1" Fill="#1FFFFFFF" Margin="0,2" HorizontalAlignment="Center" />
                         <StackPanel Grid.Column="4">
-                            <TextBlock Text="0,1 % LOW" Style="{StaticResource Lbl}" HorizontalAlignment="Right" />
+                            <TextBlock Text="{ui:Tr '0,1 % LOW', '0.1% LOW'}" Style="{StaticResource Lbl}" HorizontalAlignment="Right" />
                             <TextBlock x:Name="Low01Text" Style="{StaticResource Val}" FontSize="17" HorizontalAlignment="Right" />
                         </StackPanel>
                     </Grid>
@@ -254,19 +254,19 @@
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource Kachel}">
                         <StackPanel>
-                            <TextBlock Text="TEMPERATUR" Style="{StaticResource Lbl}" />
+                            <TextBlock Text="{ui:Tr 'TEMPERATUR', 'TEMPERATURE'}" Style="{StaticResource Lbl}" />
                             <TextBlock x:Name="GpuTemp" Style="{StaticResource Val}" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="2" Style="{StaticResource Kachel}">
                         <StackPanel>
-                            <TextBlock Text="AUSLASTUNG" Style="{StaticResource Lbl}" />
+                            <TextBlock Text="{ui:Tr 'AUSLASTUNG', 'LOAD'}" Style="{StaticResource Lbl}" />
                             <TextBlock x:Name="GpuLoad" Style="{StaticResource Val}" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="4" Style="{StaticResource Kachel}">
                         <StackPanel>
-                            <TextBlock Text="LEISTUNG" Style="{StaticResource Lbl}" />
+                            <TextBlock Text="{ui:Tr 'LEISTUNG', 'POWER'}" Style="{StaticResource Lbl}" />
                             <TextBlock x:Name="GpuPower" Style="{StaticResource Val}" />
                         </StackPanel>
                     </Border>
@@ -281,19 +281,19 @@
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource Kachel}">
                         <StackPanel>
-                            <TextBlock Text="GPU-TAKT" Style="{StaticResource Lbl}" />
+                            <TextBlock Text="{ui:Tr 'GPU-TAKT', 'GPU CLOCK'}" Style="{StaticResource Lbl}" />
                             <TextBlock x:Name="GpuClock" Style="{StaticResource Val}" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="2" Style="{StaticResource Kachel}">
                         <StackPanel>
-                            <TextBlock Text="SPANNUNG" Style="{StaticResource Lbl}" />
+                            <TextBlock Text="{ui:Tr 'SPANNUNG', 'VOLTAGE'}" Style="{StaticResource Lbl}" />
                             <TextBlock x:Name="GpuVolt" Style="{StaticResource Val}" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="4" Style="{StaticResource Kachel}">
                         <StackPanel>
-                            <TextBlock Text="VRAM-TAKT" Style="{StaticResource Lbl}" />
+                            <TextBlock Text="{ui:Tr 'VRAM-TAKT', 'VRAM CLOCK'}" Style="{StaticResource Lbl}" />
                             <TextBlock x:Name="MemClock" Style="{StaticResource Val}" />
                         </StackPanel>
                     </Border>
@@ -322,7 +322,7 @@
                     <Border Grid.Column="2" Style="{StaticResource Kachel}">
                         <StackPanel>
                             <Grid>
-                                <TextBlock Text="LÜFTER" Style="{StaticResource Lbl}" />
+                                <TextBlock Text="{ui:Tr 'LÜFTER', 'FAN'}" Style="{StaticResource Lbl}" />
                                 <TextBlock x:Name="FanPct" Style="{StaticResource Neben}" />
                             </Grid>
                             <TextBlock x:Name="FanRpm" Style="{StaticResource Val}" />
@@ -379,7 +379,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="ProcText" Text="Kein Spiel erkannt" Foreground="#7D8590" FontFamily="Segoe UI" FontSize="11"
+                    <TextBlock x:Name="ProcText" Text="{ui:Tr 'Kein Spiel erkannt', 'No game detected'}" Foreground="#7D8590" FontFamily="Segoe UI" FontSize="11"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" FontFamily="Bahnschrift SemiBold" FontSize="10" Margin="10,1,0,0" VerticalAlignment="Center">
                         <Run Text="FRAME" Foreground="#A9B1BA" /><Run Text=" LOADOUT" Foreground="{StaticResource Orange}" />

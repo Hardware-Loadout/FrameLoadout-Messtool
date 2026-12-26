@@ -5,13 +5,14 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout.UI;
 
 /// <summary>Kleines Statusfenster: Status, erkannte Hardware, Knöpfe.</summary>
 public partial class MainWindow : Window
 {
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
+    private static CultureInfo Fmt => Lang.Culture; // Komma oder Punkt, je nach Sprache
     private static readonly Brush Gruen = Frozen(0x4C, 0xC3, 0x8A);
     private static readonly Brush Grau = Frozen(0x6B, 0x70, 0x79);
     private static readonly Brush Rot = Frozen(0xFF, 0x5A, 0x5A);
@@ -52,7 +53,8 @@ public partial class MainWindow : Window
         base.OnClosing(e);
         if (_reallyClose || _app == null) return;
         var r = MessageBox.Show(this,
-            "Frame Loadout beenden?\n\n„Nein“ versteckt das Fenster nur – das Programm läuft dann im Infobereich der Taskleiste weiter (Tasten funktionieren weiter).",
+            T("Frame Loadout beenden?\n\n„Nein“ versteckt das Fenster nur – das Programm läuft dann im Infobereich der Taskleiste weiter (Tasten funktionieren weiter).",
+              $"Exit Frame Loadout?\n\n“{NoButton}” only hides the window. The program keeps running in the notification area of the taskbar (hotkeys still work)."),
             "Frame Loadout", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         // Beenden erst, wenn dieser Schließvorgang vorbei ist: Das Programm schließt alle Fenster selbst, und
         // ein Fenster, das gerade schließt, darf nicht noch einmal geschlossen werden (sonst Fehler beim Beenden).
@@ -80,16 +82,16 @@ public partial class MainWindow : Window
     {
         if (_app == null) return;
         var hw = _app.Sensors.Info;
-        string vram = hw.VramTotalMb is { } v ? (v / 1024).ToString("0.#", De) + " GB VRAM" : "VRAM n. v.";
+        string vram = hw.VramTotalMb is { } v ? (v / 1024).ToString("0.#", Fmt) + " GB VRAM" : T("VRAM n. v.", "VRAM n/a");
         string measureInfo = "";
         if (_app.Measure.IsRunning)
         {
             var el = _app.Measure.Elapsed;
-            string dur = _app.Settings.FesteMessdauerSekunden > 0 ? $" von {_app.Settings.FesteMessdauerSekunden} s" : "";
+            string dur = _app.Settings.FesteMessdauerSekunden > 0 ? T(" von ", " of ") + _app.Settings.FesteMessdauerSekunden + " s" : "";
             measureInfo = $"{el:mm\\:ss}{dur}";
         }
         Apply(new ViewState(
-            hw.GpuDisplayName, $"Treiber {hw.GpuDriver ?? "n. v."} · {vram}", hw.CpuName, _app.CurrentProcessName,
+            hw.GpuDisplayName, $"{T("Treiber", "Driver")} {hw.GpuDriver ?? T("n. v.", "n/a")} · {vram}", Choice(hw.CpuName), _app.CurrentProcessName,
             _app.Capture.IsRunning, _app.Capture.Error, _app.Capture.NeedsPermission,
             _app.OverlayVisible, _app.OverlayHiddenByGame, HotkeyDef.DisplayOf(_app.Settings.TasteOverlay),
             _app.Measure.IsRunning, _app.Measure.IsStopping, measureInfo, HotkeyDef.DisplayOf(_app.Settings.TasteMessung),
@@ -101,26 +103,26 @@ public partial class MainWindow : Window
         GpuText.Text = s.Gpu;
         DriverText.Text = s.Driver;
         CpuText.Text = s.Cpu;
-        GameText.Text = string.IsNullOrEmpty(s.Game) ? "– kein Spiel im Vordergrund" : s.Game;
+        GameText.Text = string.IsNullOrEmpty(s.Game) ? T("– kein Spiel im Vordergrund", "– no game in the foreground") : s.Game;
 
-        EtwText.Text = s.EtwOk ? "bereit"
-            : s.NeedsPermission ? "keine Berechtigung"
-            : "Fehler: " + (s.EtwError ?? "nicht gestartet");
+        EtwText.Text = s.EtwOk ? T("bereit", "ready")
+            : s.NeedsPermission ? T("keine Berechtigung", "no permission")
+            : T("Fehler: ", "Error: ") + (s.EtwError ?? T("nicht gestartet", "not started"));
         PermissionBtn.Visibility = s.NeedsPermission ? Visibility.Visible : Visibility.Collapsed;
         EtwDot.Fill = s.EtwOk ? Gruen : Rot;
 
         if (s.OverlayHidden)
         {
             // Eingeschaltet, aber das Spiel läuft im exklusiven Vollbild und lässt kein Fenster darüber zu.
-            OverlayText.Text = "an – im Spiel gerade nicht sichtbar";
+            OverlayText.Text = T("an – im Spiel gerade nicht sichtbar", "on, hidden in the game right now");
             OverlayDot.Fill = Orange;
         }
         else
         {
-            OverlayText.Text = s.OverlayOn ? "an" : "aus";
+            OverlayText.Text = s.OverlayOn ? T("an", "on") : T("aus", "off");
             OverlayDot.Fill = s.OverlayOn ? Gruen : Grau;
         }
-        OverlayKeyText.Text = "Taste: " + s.OverlayKey;
+        OverlayKeyText.Text = T("Taste: ", "Key: ") + s.OverlayKey;
 
         ApplyMeasure(s);
 
@@ -131,20 +133,20 @@ public partial class MainWindow : Window
 
     private void ApplyMeasure(ViewState s)
     {
-        MeasureKeyText.Text = "Taste: " + s.MeasureKey;
+        MeasureKeyText.Text = T("Taste: ", "Key: ") + s.MeasureKey;
         if (s.Measuring)
         {
-            MeasureText.Text = "läuft · " + s.MeasureInfo;
+            MeasureText.Text = T("läuft · ", "running · ") + s.MeasureInfo;
             MeasureDot.Fill = Rot;
-            MeasureBtn.Content = "Messung stoppen";
+            MeasureBtn.Content = T("Messung stoppen", "Stop measuring");
             MeasureBtn.Background = RotKnopf;
             MeasureBtn.Foreground = Brushes.White;
         }
         else
         {
-            MeasureText.Text = s.Stopping ? "wird gespeichert …" : "bereit";
+            MeasureText.Text = s.Stopping ? T("wird gespeichert …", "saving …") : T("bereit", "ready");
             MeasureDot.Fill = s.Stopping ? Orange : Grau;
-            MeasureBtn.Content = "Messung starten";
+            MeasureBtn.Content = T("Messung starten", "Start measuring");
             MeasureBtn.Background = Orange;
             MeasureBtn.Foreground = KnopfSchrift;
         }
@@ -179,7 +181,7 @@ public partial class MainWindow : Window
 
     private static void RenderPreview(string path, bool measuring, bool noPermission)
     {
-        const string permissionError = "Keine Berechtigung für die FPS-Messung. Windows erlaubt sie nur Administratoren und der Gruppe „Leistungsprotokollbenutzer“. Unten auf „Berechtigung einrichten“ klicken – oder Frame Loadout per Rechtsklick „Als Administrator ausführen“.";
+        string permissionError = Frames.EtwSession.PermissionText;
         var w = new MainWindow
         {
             ShowInTaskbar = false,
@@ -189,10 +191,10 @@ public partial class MainWindow : Window
             Top = -4000,
         };
         w.Apply(new ViewState(
-            "NVIDIA GeForce RTX 3070", "Treiber 621.40 · 8 GB VRAM", "AMD Ryzen 7 5800X3D 8-Core Processor", "Cyberpunk2077.exe",
+            "NVIDIA GeForce RTX 3070", T("Treiber", "Driver") + " 621.40 · 8 GB VRAM", "AMD Ryzen 7 5800X3D 8-Core Processor", "Cyberpunk2077.exe",
             !noPermission, noPermission ? permissionError : null, noPermission, true, false, "Num /",
-            measuring, false, measuring ? "00:42 von 60 s" : "", "Num *",
-            "2026-11-27_17-30-12_Cyberpunk2077.json\nØ 73,4 FPS · 1 % 53,0 · 0,1 % 41,6 · 231,6 W",
+            measuring, false, measuring ? T("00:42 von 60 s", "00:42 of 60 s") : "", "Num *",
+            "2026-11-27_17-30-12_Cyberpunk2077.json\n" + T("Ø 73,4 FPS · 1 % 53,0 · 0,1 % 41,6 · 231,6 W", "Avg 73.4 FPS · 1% 53.0 · 0.1% 41.6 · 231.6 W"),
             noPermission ? permissionError : null));
         w.Show();
         w.UpdateLayout();

@@ -1,6 +1,7 @@
 <Window x:Class="FrameLoadout.UI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:FrameLoadout.UI"
         Title="Frame Loadout" Width="500" SizeToContent="Height" ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen" ThemeMode="Dark" Background="#15171B"
         Icon="/Assets/FrameLoadout.ico">
@@ -101,7 +102,7 @@
                     <TextBlock x:Name="VersionText" Foreground="{StaticResource Grau}" FontSize="12"
                                Margin="10,0,0,4" VerticalAlignment="Bottom" />
                 </StackPanel>
-                <TextBlock Text="FPS-, Watt- und Volt-Messung von Hardware Loadout"
+                <TextBlock Text="{ui:Tr 'FPS-, Watt- und Volt-Messung von Hardware Loadout', 'FPS, watts and volts, measured by Hardware Loadout'}"
                            Foreground="{StaticResource Grau}" Margin="0,1,0,0" />
             </StackPanel>
         </Grid>
@@ -109,7 +110,7 @@
         <!-- Hardware -->
         <Border Style="{StaticResource Kachel}">
             <StackPanel>
-                <TextBlock Text="Grafikkarte" Style="{StaticResource KachelTitel}" />
+                <TextBlock Text="{ui:Tr 'Grafikkarte', 'Graphics card'}" Style="{StaticResource KachelTitel}" />
                 <TextBlock x:Name="GpuText" Style="{StaticResource Wert}" Foreground="{StaticResource Blau}"
                            FontWeight="SemiBold" FontSize="15" />
                 <TextBlock x:Name="DriverText" Style="{StaticResource Hinweis}" />
@@ -117,7 +118,7 @@
         </Border>
         <Border Style="{StaticResource Kachel}">
             <StackPanel>
-                <TextBlock Text="Prozessor" Style="{StaticResource KachelTitel}" />
+                <TextBlock Text="{ui:Tr 'Prozessor', 'Processor'}" Style="{StaticResource KachelTitel}" />
                 <TextBlock x:Name="CpuText" Style="{StaticResource Wert}" />
             </StackPanel>
         </Border>
@@ -135,13 +136,13 @@
 
             <Border Style="{StaticResource Kachel}">
                 <StackPanel>
-                    <TextBlock Text="Spiel" Style="{StaticResource KachelTitel}" />
+                    <TextBlock Text="{ui:Tr 'Spiel', 'Game'}" Style="{StaticResource KachelTitel}" />
                     <TextBlock x:Name="GameText" Style="{StaticResource Wert}" />
                 </StackPanel>
             </Border>
             <Border Grid.Column="2" Style="{StaticResource Kachel}">
                 <StackPanel>
-                    <TextBlock Text="FPS-Messung" Style="{StaticResource KachelTitel}" />
+                    <TextBlock Text="{ui:Tr 'FPS-Messung', 'FPS measuring'}" Style="{StaticResource KachelTitel}" />
                     <DockPanel>
                         <Ellipse x:Name="EtwDot" Style="{StaticResource Punkt}" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,6,7,0" />
                         <TextBlock x:Name="EtwText" Style="{StaticResource Wert}" />
@@ -160,7 +161,7 @@
             </Border>
             <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Kachel}">
                 <StackPanel>
-                    <TextBlock Text="Messung" Style="{StaticResource KachelTitel}" />
+                    <TextBlock Text="{ui:Tr 'Messung', 'Measurement'}" Style="{StaticResource KachelTitel}" />
                     <StackPanel Orientation="Horizontal">
                         <Ellipse x:Name="MeasureDot" Style="{StaticResource Punkt}" />
                         <TextBlock x:Name="MeasureText" Style="{StaticResource Wert}" />
@@ -172,24 +173,24 @@
 
         <Border Style="{StaticResource Kachel}">
             <StackPanel>
-                <TextBlock Text="Letzte Messung" Style="{StaticResource KachelTitel}" />
+                <TextBlock Text="{ui:Tr 'Letzte Messung', 'Last measurement'}" Style="{StaticResource KachelTitel}" />
                 <TextBlock x:Name="LastText" Style="{StaticResource Wert}" />
             </StackPanel>
         </Border>
 
         <TextBlock x:Name="WarnText" Foreground="#FFB454" TextWrapping="Wrap" Margin="2,2,0,6" Visibility="Collapsed" />
-        <Button x:Name="PermissionBtn" Content="Berechtigung einrichten" HorizontalAlignment="Stretch" Height="34" Margin="0,2,0,2"
+        <Button x:Name="PermissionBtn" Content="{ui:Tr 'Berechtigung einrichten', 'Set up permission'}" HorizontalAlignment="Stretch" Height="34" Margin="0,2,0,2"
                 Click="PermissionBtn_Click" Visibility="Collapsed"
-                ToolTip="Trägt deinen Windows-Benutzer in die Gruppe „Leistungsprotokollbenutzer“ ein. Windows fragt einmal nach Administratorrechten." />
+                ToolTip="{ui:Tr 'Trägt deinen Windows-Benutzer in die Gruppe „Leistungsprotokollbenutzer“ ein. Windows fragt einmal nach Administratorrechten.', 'Adds your Windows user to the group “Performance Log Users”. Windows asks once for administrator rights.'}" />
 
         <!-- Knöpfe -->
-        <Button x:Name="MeasureBtn" Content="Messung starten" Style="{StaticResource Hauptknopf}"
+        <Button x:Name="MeasureBtn" Content="{ui:Tr 'Messung starten', 'Start measuring'}" Style="{StaticResource Hauptknopf}"
                 Margin="0,8,0,8" Click="MeasureBtn_Click" />
         <UniformGrid Columns="3">
             <Button x:Name="OverlayBtn" Content="Overlay" HorizontalAlignment="Stretch" Height="34" Margin="0,0,4,0" Click="OverlayBtn_Click"
-                    ToolTip="Overlay ein- oder ausblenden" />
-            <Button Content="Einstellungen" HorizontalAlignment="Stretch" Height="34" Margin="4,0,4,0" Click="SettingsBtn_Click" />
-            <Button Content="Messordner" HorizontalAlignment="Stretch" Height="34" Margin="4,0,0,0" Click="FolderBtn_Click" />
+                    ToolTip="{ui:Tr 'Overlay ein- oder ausblenden', 'Show or hide the overlay'}" />
+            <Button Content="{ui:Tr 'Einstellungen', 'Settings'}" HorizontalAlignment="Stretch" Height="34" Margin="4,0,4,0" Click="SettingsBtn_Click" />
+            <Button Content="{ui:Tr 'Messordner', 'Results folder'}" HorizontalAlignment="Stretch" Height="34" Margin="4,0,0,0" Click="FolderBtn_Click" />
         </UniformGrid>
     </StackPanel>
 </Window>

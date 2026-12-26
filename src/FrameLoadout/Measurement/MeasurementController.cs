@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using FrameLoadout.Frames;
 using FrameLoadout.Native;
 using FrameLoadout.Sensors;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout.Measurement;
 
@@ -245,9 +246,9 @@ internal sealed class MeasurementController
             f.FpsPerWatt = R(st.AvgFps / f.Gpu.PowerAvgW.Value, 3);
 
         var warn = new List<string>();
-        if (r.Frames.Count == 0) warn.Add("Keine Bilder erfasst. Lief ein Spiel im Vordergrund?");
-        else if (r.Frames.Count < 100) warn.Add("Sehr wenige Bilder erfasst – Messung eventuell zu kurz.");
-        if (s.Count == 0) warn.Add("Keine Sensorwerte erfasst.");
+        if (r.Frames.Count == 0) warn.Add(T("Keine Bilder erfasst. Lief ein Spiel im Vordergrund?", "No frames recorded. Was a game in the foreground?"));
+        else if (r.Frames.Count < 100) warn.Add(T("Sehr wenige Bilder erfasst – Messung eventuell zu kurz.", "Very few frames recorded. The measurement may have been too short."));
+        if (s.Count == 0) warn.Add(T("Keine Sensorwerte erfasst.", "No sensor values recorded."));
         if (CountCheck.Warning(r.Check) is { } countWarn) warn.Add(countWarn);
         if (LongFrameWarning(st?.MaxMs) is { } longWarn) warn.Add(longWarn);
         f.Warnings = warn.ToArray();
@@ -259,8 +260,10 @@ internal sealed class MeasurementController
 
     internal static string? LongFrameWarning(double? maxMs) =>
         maxMs is { } ms && ms >= LongFrameMs
-            ? $"Das Spiel stand einmal {(ms / 1000).ToString("0.0", CultureInfo.GetCultureInfo("de-DE"))} s still (Ladebildschirm, Hänger oder minimiert). " +
-              "Das zieht Durchschnitt und Lows nach unten – für einen Vergleich besser neu messen."
+            ? T($"Das Spiel stand einmal {(ms / 1000).ToString("0.0", Culture)} s still (Ladebildschirm, Hänger oder minimiert). " +
+                "Das zieht Durchschnitt und Lows nach unten – für einen Vergleich besser neu messen.",
+                $"The game stood still once for {(ms / 1000).ToString("0.0", Culture)} s (loading screen, hang or minimized). " +
+                "This lowers the average and the lows. Measure again if you want to compare.")
             : null;
 
     private static double? Avg(List<SensorSample> s, Func<SensorSample, double?> sel)
@@ -394,86 +397,89 @@ internal sealed class MeasurementController
         if (string.IsNullOrEmpty(r.TxtPath)) return;
         try
         {
-            var de = CultureInfo.GetCultureInfo("de-DE");
+            var cul = Culture;
+            string avg = T(" im Schnitt", " average");
+            string peak = T("Spitze ", "peak ");
             var f = r.File;
             var d = f.Fps.Displayed;
             var sb = new StringBuilder();
-            string N(double? v, string fmt, string unit = "") => v.HasValue ? v.Value.ToString(fmt, de) + unit : "n. v.";
+            string N(double? v, string fmt, string unit = "") => v.HasValue ? v.Value.ToString(fmt, cul) + unit : T("n. v.", "n/a");
             void Line(string name, string value) => sb.Append("  ").Append(name.PadRight(17)).AppendLine(value);
-            void Head(string title)
+            void Head(string text)
             {
                 sb.AppendLine();
-                sb.AppendLine(title);
-                sb.AppendLine(new string('-', title.Length));
+                sb.AppendLine(text);
+                sb.AppendLine(new string('-', text.Length));
             }
 
-            sb.AppendLine("FRAME LOADOUT – MESSUNG");
-            sb.AppendLine("=======================");
-            Line("Datum", r.Start.ToString("dd.MM.yyyy, HH:mm:ss", de) + " Uhr");
-            Line("Dauer", f.DurationS.ToString("0.0", de) + " s  (" + d.Frames + " Bilder)");
-            Line("Spiel", string.IsNullOrEmpty(f.Process.Name) ? "nicht erkannt" : f.Process.Name);
-            Line("Grafikkarte", (!string.IsNullOrEmpty(f.Hardware.GpuBoardName) ? f.Hardware.GpuBoardName
-                    : f.Hardware.Gpu + (string.IsNullOrEmpty(f.Hardware.GpuBoardPartner) ? "" : " von " + f.Hardware.GpuBoardPartner))
-                + (string.IsNullOrEmpty(f.Hardware.GpuDriver) ? "" : "  (Treiber " + f.Hardware.GpuDriver + ")"));
-            Line("Prozessor", f.Hardware.Cpu);
+            string title = T("FRAME LOADOUT – MESSUNG", "FRAME LOADOUT – MEASUREMENT");
+            sb.AppendLine(title);
+            sb.AppendLine(new string('=', title.Length));
+            Line(T("Datum", "Date"), r.Start.ToString(T("dd.MM.yyyy, HH:mm:ss", "d MMM yyyy, HH:mm:ss"), cul) + T(" Uhr", ""));
+            Line(T("Dauer", "Duration"), f.DurationS.ToString("0.0", cul) + " s  (" + d.Frames + T(" Bilder)", " frames)"));
+            Line(T("Spiel", "Game"), string.IsNullOrEmpty(f.Process.Name) ? T("nicht erkannt", "not detected") : f.Process.Name);
+            Line(T("Grafikkarte", "Graphics card"), (!string.IsNullOrEmpty(f.Hardware.GpuBoardName) ? f.Hardware.GpuBoardName
+                    : Choice(f.Hardware.Gpu) + (string.IsNullOrEmpty(f.Hardware.GpuBoardPartner) ? "" : T(" von ", " by ") + f.Hardware.GpuBoardPartner))
+                + (string.IsNullOrEmpty(f.Hardware.GpuDriver) ? "" : T("  (Treiber ", "  (driver ") + f.Hardware.GpuDriver + ")"));
+            Line(T("Prozessor", "Processor"), Choice(f.Hardware.Cpu));
 
             if (f.UserInfo is { } u)
             {
-                Head("Deine Angaben");
-                if (u.Game != null) Line("Spiel", u.Game);
-                if (u.Resolution != null) Line("Auflösung", u.Resolution);
-                if (u.Preset != null) Line("Grafik-Preset", u.Preset);
+                Head(T("Deine Angaben", "Your details"));
+                if (u.Game != null) Line(T("Spiel", "Game"), u.Game);
+                if (u.Resolution != null) Line(T("Auflösung", "Resolution"), u.Resolution);
+                if (u.Preset != null) Line(T("Grafik-Preset", "Graphics preset"), u.Preset);
                 if (u.Upscaling != null) Line("Upscaling", u.Upscaling);
                 if (u.FrameGeneration != null)
                     Line("Frame Generation", u.FrameGeneration + (u.FrameGenerationTool != null ? "  (" + u.FrameGenerationTool + ")" : ""));
-                if (u.State != null) Line("Zustand", u.State);
-                if (u.Note != null) Line("Notiz", u.Note);
+                if (u.State != null) Line(T("Zustand", "Card state"), u.State);
+                if (u.Note != null) Line(T("Notiz", "Note"), u.Note);
             }
 
             // Aus den ungerundeten Werten, damit hier dasselbe steht wie unten im Afterburner-Block.
             var st = r.Frames.Count > 0 ? FrameStatistics.Compute(r.Frames.Select(x => x.Ms).ToArray()) : null;
-            Head("FPS (gerechnet wie MSI Afterburner)");
+            Head(T("FPS (gerechnet wie MSI Afterburner)", "FPS (calculated like MSI Afterburner)"));
             Line("Average", N(st?.AvgFps ?? d.Avg, "0.0"));
             Line("Minimum", N(st != null ? st.MinFps ?? st.MinFrameFps : d.Min, "0.0"));
             Line("Maximum", N(st != null ? st.MaxFps ?? st.MaxFrameFps : d.Max, "0.0"));
-            Line("1 % Low", N(st?.Low1Fps ?? d.Low1, "0.0"));
-            Line("0,1 % Low", N(st?.Low01Fps ?? d.Low01, "0.0"));
-            Line("Frametime", N(f.Frametime.AvgMs, "0.00", " ms im Schnitt") + "   (längstes Bild " + N(f.Frametime.MaxMs, "0.0", " ms") + ")");
-            if (r.Check.Counted > 0 || r.Check.Kernel > 0) Line("Gegenprobe", CountCheck.Describe(r.Check));
+            Line(T("1 % Low", "1% low"), N(st?.Low1Fps ?? d.Low1, "0.0"));
+            Line(T("0,1 % Low", "0.1% low"), N(st?.Low01Fps ?? d.Low01, "0.0"));
+            Line("Frametime", N(f.Frametime.AvgMs, "0.00", " ms" + avg) + T("   (längstes Bild ", "   (longest frame ") + N(f.Frametime.MaxMs, "0.0", " ms") + ")");
+            if (r.Check.Counted > 0 || r.Check.Kernel > 0) Line(T("Gegenprobe", "Cross-check"), CountCheck.Describe(r.Check));
 
-            Head("Grafikkarte");
-            Line("Watt", N(f.Gpu.PowerAvgW, "0.0", " W im Schnitt") + "   (Spitze " + N(f.Gpu.PowerMaxW, "0.0", " W") + ")");
-            Line("FPS pro Watt", N(f.FpsPerWatt, "0.000"));
-            Line("Temperatur", N(f.Gpu.TempAvgC, "0.0", " °C im Schnitt") + "   (Spitze " + N(f.Gpu.TempMaxC, "0", " °C") + ")");
-            Line("Auslastung", N(f.Gpu.LoadAvgPct, "0.0", " %"));
-            Line("GPU-Takt", N(f.Gpu.CoreClockAvgMhz, "0", " MHz"));
-            Line("Spannung", N(f.Gpu.VoltAvgMv, "0", " mV im Schnitt") + "   (Spitze " + N(f.Gpu.VoltMaxMv, "0", " mV") + ")");
-            Line("VRAM-Takt", N(f.Gpu.MemClockAvgMhz, "0", " MHz"));
-            Line("VRAM", N(f.Gpu.VramMaxMb, "0", " MB Spitze") + (f.Hardware.VramTotalMb.HasValue ? "   (von " + N(f.Hardware.VramTotalMb, "0", " MB") + ")" : ""));
-            Line("Lüfter", N(f.Gpu.FanAvgPct, "0", " %") + "   /   " + N(f.Gpu.FanAvgRpm, "0", " U/min"));
+            Head(T("Grafikkarte", "Graphics card"));
+            Line(T("Watt", "Power"), N(f.Gpu.PowerAvgW, "0.0", " W" + avg) + "   (" + peak + N(f.Gpu.PowerMaxW, "0.0", " W") + ")");
+            Line(T("FPS pro Watt", "FPS per watt"), N(f.FpsPerWatt, "0.000"));
+            Line(T("Temperatur", "Temperature"), N(f.Gpu.TempAvgC, "0.0", " °C" + avg) + "   (" + peak + N(f.Gpu.TempMaxC, "0", " °C") + ")");
+            Line(T("Auslastung", "Load"), N(f.Gpu.LoadAvgPct, "0.0", Pct));
+            Line(T("GPU-Takt", "GPU clock"), N(f.Gpu.CoreClockAvgMhz, "0", " MHz"));
+            Line(T("Spannung", "Voltage"), N(f.Gpu.VoltAvgMv, "0", " mV" + avg) + "   (" + peak + N(f.Gpu.VoltMaxMv, "0", " mV") + ")");
+            Line(T("VRAM-Takt", "VRAM clock"), N(f.Gpu.MemClockAvgMhz, "0", " MHz"));
+            Line("VRAM", N(f.Gpu.VramMaxMb, "0", T(" MB Spitze", " MB peak")) + (f.Hardware.VramTotalMb.HasValue ? T("   (von ", "   (of ") + N(f.Hardware.VramTotalMb, "0", " MB") + ")" : ""));
+            Line(T("Lüfter", "Fan"), N(f.Gpu.FanAvgPct, "0", Pct) + "   /   " + N(f.Gpu.FanAvgRpm, "0", T(" U/min", " rpm")));
 
             Head("System");
-            Line("CPU-Auslastung", N(f.Cpu.LoadAvgPct, "0.0", " %"));
-            Line("CPU-Temperatur", N(f.Cpu.TempAvgC, "0.0", " °C"));
-            Line("CPU-Watt", N(f.Cpu.PowerAvgW, "0.0", " W"));
-            Line("RAM", N(f.System.RamMaxMb, "0", " MB Spitze"));
+            Line(T("CPU-Auslastung", "CPU load"), N(f.Cpu.LoadAvgPct, "0.0", Pct));
+            Line(T("CPU-Temperatur", "CPU temperature"), N(f.Cpu.TempAvgC, "0.0", " °C"));
+            Line(T("CPU-Watt", "CPU power"), N(f.Cpu.PowerAvgW, "0.0", " W"));
+            Line("RAM", N(f.System.RamMaxMb, "0", T(" MB Spitze", " MB peak")));
 
             if (f.Warnings.Length > 0)
             {
-                Head("Hinweise");
+                Head(T("Hinweise", "Notes"));
                 foreach (string w in f.Warnings) sb.Append("  ").AppendLine(w);
             }
 
             if (r.AfterburnerText.Length > 0)
             {
-                Head("Im Textformat von MSI Afterburner (zum Kopieren und Vergleichen)");
+                Head(T("Im Textformat von MSI Afterburner (zum Kopieren und Vergleichen)", "In the text format of MSI Afterburner (to copy and compare)"));
                 sb.Append(r.AfterburnerText);
             }
 
-            Head("Dateien");
-            Line("Zusammenfassung", Path.GetFileName(r.JsonPath));
-            Line("Rohdaten", Path.GetFileName(r.CsvPath));
-            Line("Programm", "Frame Loadout " + f.ProgramVersion);
+            Head(T("Dateien", "Files"));
+            Line(T("Zusammenfassung", "Summary"), Path.GetFileName(r.JsonPath));
+            Line(T("Rohdaten", "Raw data"), Path.GetFileName(r.CsvPath));
+            Line(T("Programm", "Program"), "Frame Loadout " + f.ProgramVersion);
 
             File.WriteAllText(r.TxtPath, sb.ToString(), new UTF8Encoding(true));
         }

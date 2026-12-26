@@ -2,7 +2,7 @@
 
 [English](README.md) · **Deutsch**
 
-![Hauptfenster mit Beispielwerten](docs/hauptfenster.png)
+![Hauptfenster mit Beispielwerten](docs/de/hauptfenster.png)
 
 Frame Loadout misst FPS, Frametimes und die Werte der Grafikkarte (Watt, Temperatur, Takt …)
 und schreibt **pro Messung eine Datei mit allem**. Gerechnet wird wie bei MSI Afterburner / RivaTuner.
@@ -20,6 +20,9 @@ und schreibt **pro Messung eine Datei mit allem**. Gerechnet wird wie bei MSI Af
   Administratorrechten: `Remove-LocalGroupMember -SID "S-1-5-32-559" -Member "DeinBenutzername"`.
 - **Nichts wird verschickt.** Einstellungen, Protokoll und Messungen liegen nur neben der `.exe`. Bevor du eine `.json`
   weitergibst: Darin steht auch der Fenstertitel des Spiels.
+- **Deutsch und Englisch** (ab 0.9.0): Das Programm richtet sich nach Windows. Umstellen kannst du es unter
+  **Einstellungen → Sprache / Language**, ohne Neustart.
+
 <sub>Die Programmfenster auf dieser Seite zeigen Beispielwerte.</sub>
 
 ## Warum es das gibt
@@ -32,7 +35,7 @@ einer Datei, die Watt in einer anderen. Ich wollte ein Programm, das die Karte s
 
 | Während der Messung | Nach dem Stoppen |
 |---|---|
-| ![Messung läuft](docs/messung-laeuft.png) | ![Ergebnisfenster](docs/ergebnis.png) |
+| ![Messung läuft](docs/de/messung-laeuft.png) | ![Ergebnisfenster](docs/de/ergebnis.png) |
 
 ## Das Overlay gehört dorthin, wo du es willst
 
@@ -45,7 +48,7 @@ zusätzlich in den Einstellungen.
 
 | Gesperrt | Entsperrt | Hintergrund 0 % |
 |---|---|---|
-| ![Overlay gesperrt](docs/overlay.png) | ![Overlay entsperrt mit Griffen und Regler](docs/overlay-entsperrt.png) | ![Overlay mit durchsichtigem Hintergrund](docs/overlay-durchsichtig.png) |
+| ![Overlay gesperrt](docs/de/overlay.png) | ![Overlay entsperrt mit Griffen und Regler](docs/de/overlay-entsperrt.png) | ![Overlay mit durchsichtigem Hintergrund](docs/de/overlay-durchsichtig.png) |
 
 ## Unterschied zu MSI Afterburner
 
@@ -83,7 +86,7 @@ Beide Programme liefen gleichzeitig, Spiel Cyberpunk 2077. Mehr dazu in [Gegenpr
 - **Spiele:** Cyberpunk 2077, Resident Evil Requiem, Assassin's Creed Shadows, Rocket League, Crimson Desert
 - **Gleich viele Bilder wie beim Grafiktreiber:** Cyberpunk 2077, Assassin's Creed Shadows (mit und ohne FSR Frame
   Generation), Crimson Desert und ein 32-Bit-Testfenster (DirectX 11 mit VSync)
-- **198 automatische Tests** für Rechnung, Dateiformate, Einstellungen und Gegenprobe
+- **222 automatische Tests** für Rechnung, Dateiformate, Einstellungen, Gegenprobe und beide Sprachen
 
 **Noch nicht getestet:** andere Karten, Windows 10, Vulkan- und OpenGL-Spiele, CPU-Watt bei AMD-Prozessoren.
 Rückmeldungen sind willkommen.

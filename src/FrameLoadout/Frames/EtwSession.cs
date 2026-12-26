@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout.Frames;
 
@@ -68,7 +69,14 @@ internal sealed unsafe class EtwSession : IDisposable
     private IntPtr _namePtr;
     private Thread? _thread;
 
-    public string? Error { get; private set; }
+    private Func<string>? _error;
+    /// <summary>Fehlertext in der eingestellten Sprache, null = kein Fehler.</summary>
+    public string? Error => _error?.Invoke();
+
+    internal static string PermissionText => T(
+        "Keine Berechtigung für die FPS-Messung. Windows erlaubt sie nur Administratoren und der Gruppe „Leistungsprotokollbenutzer“. Unten auf „Berechtigung einrichten“ klicken – oder Frame Loadout per Rechtsklick „Als Administrator ausführen“.",
+        "No permission to measure FPS. Windows allows it only for administrators and the group “Performance Log Users”. Click “Set up permission” below, or right-click Frame Loadout and choose “Run as administrator”.");
+
     /// <summary>true = Windows hat die Aufzeichnung verweigert (Benutzer nicht in „Leistungsprotokollbenutzer“, kein Administrator).</summary>
     public bool AccessDenied { get; private set; }
     public bool IsRunning => _thread is { IsAlive: true };
@@ -113,9 +121,9 @@ internal sealed unsafe class EtwSession : IDisposable
         if (rc != 0)
         {
             AccessDenied = rc == ERROR_ACCESS_DENIED;
-            Error = AccessDenied
-                ? "Keine Berechtigung für die FPS-Messung. Windows erlaubt sie nur Administratoren und der Gruppe „Leistungsprotokollbenutzer“. Unten auf „Berechtigung einrichten“ klicken – oder Frame Loadout per Rechtsklick „Als Administrator ausführen“."
-                : $"Die Windows-Ereignisaufzeichnung konnte nicht gestartet werden (Code {rc}).";
+            _error = AccessDenied
+                ? () => PermissionText
+                : () => T($"Die Windows-Ereignisaufzeichnung konnte nicht gestartet werden (Code {rc}).", $"Windows event tracing could not be started (code {rc}).");
             Log.Error("ETW StartTrace: " + rc);
             _session = 0;
             return false;
@@ -130,7 +138,7 @@ internal sealed unsafe class EtwSession : IDisposable
         }
         if (enabled == 0)
         {
-            Error = "Keine Bild-Quelle konnte aktiviert werden.";
+            _error = () => T("Keine Bild-Quelle konnte aktiviert werden.", "No frame source could be enabled.");
             Dispose();
             return false;
         }
@@ -149,7 +157,7 @@ internal sealed unsafe class EtwSession : IDisposable
         if (_trace == InvalidHandle)
         {
             int err = Marshal.GetLastWin32Error();
-            Error = $"Die Ereignisaufzeichnung konnte nicht geöffnet werden (Code {err}).";
+            _error = () => T($"Die Ereignisaufzeichnung konnte nicht geöffnet werden (Code {err}).", $"Event tracing could not be opened (code {err}).");
             Log.Error("ETW OpenTrace: " + err);
             Dispose();
             return false;

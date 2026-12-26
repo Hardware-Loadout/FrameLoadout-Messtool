@@ -67,12 +67,13 @@ internal sealed class HardwareInfo
 
     internal static string DisplayName(string gpu, string? chipVendor, string? partner)
     {
+        gpu = Lang.Choice(gpu); // „Keine Grafikkarte erkannt“
         if (string.IsNullOrWhiteSpace(partner)) return gpu;
         if (string.Equals(partner, chipVendor, System.StringComparison.OrdinalIgnoreCase))
             return partner switch
             {
                 "NVIDIA" => gpu + " · Founders Edition",
-                "AMD" => gpu + " · Referenzkarte",
+                "AMD" => gpu + Lang.T(" · Referenzkarte", " · reference card"),
                 "Intel" => gpu + " · Limited Edition",
                 _ => gpu,
             };

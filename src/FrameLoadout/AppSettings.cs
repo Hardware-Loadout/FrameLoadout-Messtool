@@ -97,6 +97,8 @@ public sealed class LastInputs
 /// <summary>Einstellungen, gespeichert in einstellungen.json neben der .exe.</summary>
 public sealed class AppSettings
 {
+    /// <summary>Sprache der Oberfläche: leer = wie Windows (Deutsch oder sonst Englisch), "de" oder "en".</summary>
+    public string Sprache { get; set; } = "";
     public string TasteOverlay { get; set; } = "Divide";
     public string TasteMessung { get; set; } = "Multiply";
     /// <summary>Lage des Overlays: ObenLinks, ObenMitte, ObenRechts, MitteLinks, Mitte, MitteRechts, UntenLinks, UntenMitte, UntenRechts oder Frei.</summary>
@@ -197,6 +199,19 @@ public sealed class AppSettings
         return s;
     }
 
+    /// <summary>Nur die Sprache lesen (für Meldungen, bevor das Programm richtig startet). Ändert nichts an der Datei.</summary>
+    public static string ReadLanguage()
+    {
+        try
+        {
+            return File.Exists(FilePath) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), Options)?.Sprache ?? "" : "";
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            return ""; // Load meldet eine kaputte Datei im Protokoll
+        }
+    }
+
     public void Save()
     {
         try
@@ -214,6 +229,7 @@ public sealed class AppSettings
 
     public void Sanitize()
     {
+        Sprache = Lang.Clean(Sprache);
         AbfrageIntervallMs = Math.Clamp(AbfrageIntervallMs, 100, 5000);
         OverlayGroesse = Math.Clamp(OverlayGroesse, 0.5, 2.5);
         if (Array.IndexOf(OverlayLagen, OverlayEcke) < 0) OverlayEcke = "ObenLinks";

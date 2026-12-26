@@ -13,7 +13,7 @@
 
 ![Main window](docs/hauptfenster.png)
 
-<sub>The program windows on this page are shown with sample values. The user interface is German only for now; this page explains it in English.</sub>
+<sub>The program windows on this page are shown with sample values. The program speaks English and German: it follows Windows, and you can change it in the settings.</sub>
 
 ## Why it exists
 
@@ -40,7 +40,7 @@ Each run creates three files next to the program:
 | `….json` | summary for your own tools |
 | `…_frames.csv` | every single frame and every sensor reading |
 
-The latest runs are listed in the main window. **Öffnen** opens the text file, **Kopieren** copies the values to the clipboard
+The latest runs are listed in the main window. **Open** opens the text file, **Copy** copies the values to the clipboard
 in Afterburner's text format. The same text is also added to a `Benchmark.hml`.
 
 ### An overlay you can put anywhere
@@ -51,7 +51,7 @@ the top. Click the lock again and it stays there. Nine fixed positions are in th
 
 ![Overlay positions](docs/overlay-platz.svg)
 
-| Locked | Unlocked | Background 0 % |
+| Locked | Unlocked | Background 0% |
 |---|---|---|
 | ![Locked overlay](docs/overlay.png) | ![Unlocked overlay with handles and slider](docs/overlay-entsperrt.png) | ![Overlay with transparent background](docs/overlay-durchsichtig.png) |
 
@@ -103,7 +103,7 @@ The method and more runs are in [Gegenprobe.md](Gegenprobe.md) (German).
 - **Games:** Cyberpunk 2077, Resident Evil Requiem, Assassin's Creed Shadows, Rocket League, Crimson Desert
 - **Frame count equal to the driver's count:** Cyberpunk 2077, Assassin's Creed Shadows (with and without FSR frame
   generation), Crimson Desert, and a 32-bit DirectX 11 test window with VSync
-- **198 automated tests** for the calculation, the file formats, the settings and the cross-check
+- **222 automated tests** for the calculation, the file formats, the settings, the cross-check and both languages
 
 **Not tested yet:** other cards, Windows 10, Vulkan and OpenGL games, CPU power on AMD processors. Reports are welcome.
 
@@ -114,7 +114,7 @@ The method and more runs are in [Gegenprobe.md](Gegenprobe.md) (German).
 3. Windows may show "Windows protected your PC", because the program is not code-signed: *More info* → *Run anyway*.
    If you prefer, [build it yourself](#build-it-yourself).
 4. Windows allows this kind of measurement only for administrators and the group *Performance Log Users*. Click the orange
-   button **"Berechtigung einrichten"** (set up permission) once, confirm the Windows prompt, then sign out and in again.
+   button **"Set up permission"** once, confirm the Windows prompt, then sign out and in again.
    It adds your own user to that one group and does nothing else ([source](src/FrameLoadout/Native/PerfLogPermission.cs)).
    The membership stays even if you delete Frame Loadout. To undo it, run this in an elevated PowerShell:
    `Remove-LocalGroupMember -SID "S-1-5-32-559" -Member "YourUserName"`
@@ -125,20 +125,21 @@ Settings, log and measurements stay next to the `.exe`. Nothing is sent anywhere
 
 <img src="docs/einstellungen.png" width="420" align="right" alt="Settings window">
 
-| German label | Meaning |
+| Setting | Meaning |
 |---|---|
-| Taste Overlay / Messung | hotkeys: click the field, press a key |
-| Overlay-Platz | position, *Verschieben* = drag with the mouse |
-| Overlay-Bildschirm | monitor for the overlay |
-| Overlay-Größe / Deckkraft | size / background opacity |
-| Graph-Skala (ms) | top of the frametime graph |
-| Abfrage (ms) | how often sensors are read |
-| Feste Dauer (s) | stop automatically after this time, 0 = off |
-| Messordner | folder for the results |
-| Nach der Messung Fenster … | ask for game, preset etc. after a run |
-| Overlay beim Programmstart … | show the overlay at start |
-| Signaltöne | short beep at start and stop |
-| Name der Karte | exact name of your card, remembered per card |
+| Sprache / Language | same as Windows, German or English |
+| Overlay key / Measuring key | click the field, press a key |
+| Overlay position | nine fixed places, or *Move* = drag with the mouse |
+| Overlay monitor | monitor for the overlay |
+| Overlay size / opacity | size / background opacity |
+| Graph scale (ms) | top of the frametime graph |
+| Sensor interval (ms) | how often sensors are read |
+| Fixed duration (s) | stop automatically after this time, 0 = off |
+| Results folder | where the files go (`Messungen` by default) |
+| After a measurement … | ask for game, preset etc. |
+| Show the overlay … | show the overlay at start |
+| Sounds | short beep at start and stop |
+| Name of the card | exact name of your card, remembered per card |
 
 <br clear="right">
 

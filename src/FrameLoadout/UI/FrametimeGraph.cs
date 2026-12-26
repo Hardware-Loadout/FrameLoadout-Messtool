@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using FrameLoadout.Frames;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout.UI;
 
@@ -87,6 +88,13 @@ internal sealed class FrametimeGraph : FrameworkElement
         return b;
     }
 
+    /// <summary>Beschriftung nach einem Sprachwechsel neu erzeugen.</summary>
+    public void LanguageChanged()
+    {
+        _scaleTop = _emptyText = null;
+        InvalidateVisual();
+    }
+
     /// <summary>Skala klein an den linken Rand schreiben: oberer Rand und Mitte in Millisekunden.</summary>
     private void DrawScale(DrawingContext dc, double h)
     {
@@ -94,9 +102,9 @@ internal sealed class FrametimeGraph : FrameworkElement
         if (_scaleTop == null || !GraphLayer.Same(_scaleFor, top))
         {
             double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-            _scaleTop = new FormattedText(top.ToString("0.#", CultureInfo.GetCultureInfo("de-DE")) + " ms", CultureInfo.CurrentCulture,
+            _scaleTop = new FormattedText(top.ToString("0.#", Culture) + " ms", CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight, LabelFace, 8.5, ScaleBrush, dpi);
-            _scaleMid = new FormattedText((top / 2).ToString("0.#", CultureInfo.GetCultureInfo("de-DE")), CultureInfo.CurrentCulture,
+            _scaleMid = new FormattedText((top / 2).ToString("0.#", Culture), CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight, LabelFace, 8.5, ScaleBrush, dpi);
             _scaleFor = top;
         }
@@ -224,7 +232,7 @@ internal sealed class FrametimeGraph : FrameworkElement
     private void DrawEmpty(DrawingContext dc, double w, double h)
     {
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        _emptyText ??= new FormattedText("keine Bilder", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, LabelFace, 10, LabelBrush, dpi);
+        _emptyText ??= new FormattedText(T("keine Bilder", "no frames"), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, LabelFace, 10, LabelBrush, dpi);
         dc.DrawText(_emptyText, new Point((w - _emptyText.Width) / 2, (h - _emptyText.Height) / 2));
     }
 

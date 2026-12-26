@@ -4,6 +4,7 @@ FRAME LOADOUT – SO GEHT'S            (English below)
 1. STARTEN
    - ZIP entpacken, z. B. nach C:\FrameLoadout (nicht direkt aus dem ZIP starten).
    - FrameLoadout.exe doppelklicken. .NET muss nicht installiert sein.
+   - Sprache: wie dein Windows. Umstellen unter Einstellungen -> Sprache / Language.
    - Windows zeigt evtl. "Der Computer wurde durch Windows geschützt", weil das Programm nicht signiert ist:
      "Weitere Informationen" -> "Trotzdem ausführen".
 
@@ -29,12 +30,13 @@ FRAME LOADOUT – QUICK START
 
 1. START
    - Unpack the ZIP, for example to C:\FrameLoadout. Do not start it from inside the ZIP.
-   - Run FrameLoadout.exe. .NET does not have to be installed. The user interface is German.
+   - Run FrameLoadout.exe. .NET does not have to be installed.
+   - Language: English or German, same as your Windows. Change it in Settings -> Sprache / Language.
    - If Windows shows "Windows protected your PC" (the program is not signed): "More info" -> "Run anyway".
 
 2. SET UP THE PERMISSION ONCE
    Windows allows FPS measuring only for administrators and the group "Performance Log Users".
-   - Click "Berechtigung einrichten" at the top of the window and confirm the Windows prompt.
+   - Click "Set up permission" at the top of the window and confirm the Windows prompt.
    - Sign out and in again. Until then Frame Loadout can restart itself as administrator.
 
 3. MEASURE

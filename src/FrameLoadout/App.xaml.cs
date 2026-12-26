@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Windows;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout;
 
@@ -27,6 +28,10 @@ public partial class App : Application
             Shutdown(Native.PerfLogPermission.AddMember(e.Args.Length >= 2 ? e.Args[1] : null));
             return;
         }
+        // Zum Ansehen der Vorschaubilder in einer bestimmten Sprache: --fenstervorschau --sprache en
+        int li = Array.IndexOf(e.Args, "--sprache");
+        Set(li >= 0 && li + 1 < e.Args.Length ? e.Args[li + 1] : AppSettings.ReadLanguage());
+
         if (e.Args.Contains("--selbsttest"))
         {
             _ = SelfTest.Run(e.Args); // läuft weiter und beendet das Programm selbst
@@ -125,7 +130,8 @@ public partial class App : Application
         _ownsMutex = created;
         if (!created)
         {
-            MessageBox.Show("Frame Loadout läuft bereits.\nDas Symbol findest du im Infobereich der Taskleiste (unten rechts).",
+            MessageBox.Show(T("Frame Loadout läuft bereits.\nDas Symbol findest du im Infobereich der Taskleiste (unten rechts).",
+                    "Frame Loadout is already running.\nYou find its icon in the notification area of the taskbar (bottom right)."),
                 "Frame Loadout", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown();
             return;

@@ -12,26 +12,27 @@ using System.Windows.Media;
 using FrameLoadout.Frames;
 using FrameLoadout.Measurement;
 using FrameLoadout.Sensors;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout.UI;
 
 /// <summary>Eine Messung in der Liste rechts (Karte, antippen = Textdatei öffnen).</summary>
 public sealed class MeasurementListItem
 {
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
+    private static CultureInfo Fmt => Lang.Culture; // Komma oder Punkt, je nach Sprache
 
     internal MeasurementListItem(MeasurementEntry e)
     {
         Entry = e;
-        Title = e.Game;
-        When = e.Start is { } s ? s.ToString("dd.MM.yyyy · HH:mm", De) : "Datum unbekannt";
+        Title = Choice(e.Game);
+        When = e.Start is { } s ? s.ToString(T("dd.MM.yyyy · HH:mm", "d MMM yyyy · HH:mm"), Fmt) : T("Datum unbekannt", "Unknown date");
         var parts = new List<string>();
-        if (e.AvgFps is { } a) parts.Add("Ø " + a.ToString("0.0", De));
-        if (e.Low1 is { } l) parts.Add("1 % " + l.ToString("0.0", De));
-        if (e.PowerW is { } w) parts.Add(w.ToString("0", De) + " W");
-        Stats = e.AvgFps == null ? "keine Bilder" : string.Join("  ·  ", parts);
+        if (e.AvgFps is { } a) parts.Add(T("Ø ", "Avg ") + a.ToString("0.0", Fmt));
+        if (e.Low1 is { } l) parts.Add(T("1 % ", "1% ") + l.ToString("0.0", Fmt));
+        if (e.PowerW is { } w) parts.Add(w.ToString("0", Fmt) + " W");
+        Stats = e.AvgFps == null ? T("keine Bilder", "no frames") : string.Join("  ·  ", parts);
         string gpu = HardwareInfo.DisplayName(MeasurementController.ShortGpuName(e.Gpu), e.GpuVendor, e.BoardPartner);
-        Sub = string.IsNullOrWhiteSpace(e.State) ? gpu : gpu + " · " + e.State;
+        Sub = string.IsNullOrWhiteSpace(e.State) ? gpu : gpu + " · " + Choice(e.State);
     }
 
     internal MeasurementEntry Entry { get; }
@@ -49,7 +50,7 @@ public sealed class MeasurementListItem
 /// </summary>
 public partial class AppWindow : Window
 {
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
+    private static CultureInfo Fmt => Lang.Culture; // Komma oder Punkt, je nach Sprache
     private static readonly SolidColorBrush Gruen = Frozen(0x4C, 0xC3, 0x8A);
     private static readonly SolidColorBrush Grau = Frozen(0x6B, 0x70, 0x79);
     private static readonly SolidColorBrush GrauText = Frozen(0x8A, 0x90, 0x9A);
@@ -115,6 +116,8 @@ public partial class AppWindow : Window
     internal void ApplySettings()
     {
         if (_app != null) LiveGraph.TopMs = _app.Settings.OverlayGraphSkalaMs;
+        LiveGraph.LanguageChanged();
+        UpdateMaximized(); // Hinweistext des Knopfs
         UpdateHardwareText();
     }
 
@@ -132,7 +135,7 @@ public partial class AppWindow : Window
     internal static string HardwareLine(HardwareInfo hw)
     {
         var parts = new List<string> { hw.GpuDisplayName };
-        if (!string.IsNullOrWhiteSpace(hw.GpuDriver)) parts.Add("Treiber " + hw.GpuDriver);
+        if (!string.IsNullOrWhiteSpace(hw.GpuDriver)) parts.Add(T("Treiber ", "Driver ") + hw.GpuDriver);
         if (!string.IsNullOrWhiteSpace(hw.CpuName) && hw.CpuName != "unbekannt") parts.Add(hw.CpuName.Trim());
         return string.Join("  ·  ", parts);
     }
@@ -142,31 +145,31 @@ public partial class AppWindow : Window
     {
         if (measuring)
         {
-            MeasureText.Text = "Messung läuft · " + elapsed;
+            MeasureText.Text = T("Messung läuft · ", "Measuring · ") + elapsed;
             MeasureDot.Fill = Rot;
-            MeasureBtnText.Text = "Messung stoppen";
+            MeasureBtnText.Text = T("Messung stoppen", "Stop measuring");
             MeasureBtnIcon.Text = "\uE71A";
             MeasureBtn.Background = RotKnopf;
             MeasureBtn.Foreground = Brushes.White;
-            MeasureStateText.Text = "läuft · " + elapsed;
+            MeasureStateText.Text = T("läuft · ", "running · ") + elapsed;
             MeasureStateText.Foreground = Rot;
         }
         else
         {
-            MeasureText.Text = stopping ? "Messung wird gespeichert …" : "Bereit · " + measureKey;
+            MeasureText.Text = stopping ? T("Messung wird gespeichert …", "Saving …") : T("Bereit · ", "Ready · ") + measureKey;
             MeasureDot.Fill = stopping ? Orange : Gruen;
-            MeasureBtnText.Text = "Messung starten";
+            MeasureBtnText.Text = T("Messung starten", "Start measuring");
             MeasureBtnIcon.Text = "\uE768";
             MeasureBtn.Background = Orange;
             MeasureBtn.Foreground = DunkleSchrift;
-            MeasureStateText.Text = stopping ? "wird gespeichert …" : "bereit";
+            MeasureStateText.Text = stopping ? T("wird gespeichert …", "saving …") : T("bereit", "ready");
             MeasureStateText.Foreground = stopping ? Orange : Gruen;
         }
-        MeasureKeyText.Text = "Taste " + measureKey;
+        MeasureKeyText.Text = T("Taste ", "Key: ") + measureKey;
         MeasureBtn.IsEnabled = !stopping;
         WarnText.Text = warning ?? "";
         WarnText.Visibility = string.IsNullOrEmpty(warning) ? Visibility.Collapsed : Visibility.Visible;
-        BannerText.Text = "Windows erlaubt die FPS-Messung noch nicht. Ein Klick richtet das ein (Windows fragt einmal nach).";
+        BannerText.Text = T("Windows erlaubt die FPS-Messung noch nicht. Ein Klick richtet das ein (Windows fragt einmal nach).", "Windows does not allow FPS measuring yet. One click sets it up (Windows asks once).");
         Banner.Visibility = needsPermission ? Visibility.Visible : Visibility.Collapsed;
         UpdateHardwareText();
     }
@@ -177,27 +180,28 @@ public partial class AppWindow : Window
         bool has = live.HasData;
         LiveDot.Fill = has ? Gruen : Grau;
         string proc = string.IsNullOrWhiteSpace(process) ? "" : process.ToUpperInvariant();
-        LiveText.Text = has ? "LIVE · " + (proc.Length > 0 ? proc : "SPIEL")
-            : proc.Length > 0 ? "WARTE AUF BILDER · " + proc : "KEIN SPIEL IM VORDERGRUND";
+        LiveText.Text = has ? "LIVE · " + (proc.Length > 0 ? proc : T("SPIEL", "GAME"))
+            : proc.Length > 0 ? T("WARTE AUF BILDER · ", "WAITING FOR FRAMES · ") + proc : T("KEIN SPIEL IM VORDERGRUND", "NO GAME IN FOREGROUND");
         if (has && live.Check.Status == CountCheckStatus.Mismatch)
         {
             // Gegenprobe beim Grafiktreiber passt nicht: FPS-Zahl bei diesem Spiel nicht vertrauen
             LiveDot.Fill = Orange;
-            LiveText.Text = "ZÄHLUNG UNSICHER · " + live.Check.Counted + " GEZÄHLT, " + live.Check.Kernel + " BEIM TREIBER · " + proc;
+            LiveText.Text = T($"ZÄHLUNG UNSICHER · {live.Check.Counted} GEZÄHLT, {live.Check.Kernel} BEIM TREIBER · ",
+                $"COUNT UNCERTAIN · {live.Check.Counted} COUNTED, {live.Check.Kernel} AT DRIVER · ") + proc;
         }
-        FpsText.Text = has ? live.Fps.ToString("0", De) : "–";
-        FrametimeText.Text = has ? live.FrametimeMs.ToString("0.0", De) + " ms" : "– ms";
+        FpsText.Text = has ? live.Fps.ToString("0", Fmt) : "–";
+        FrametimeText.Text = has ? live.FrametimeMs.ToString("0.0", Fmt) + " ms" : "– ms";
         LiveGraph.HasData = has;
-        string span = live.LowsFromRecording ? "seit Messbeginn" : "letzte 10 Sekunden";
-        AvgText.Text = has ? $"Ø {live.AvgFps.ToString("0.0", De)} FPS · {span}" : "Starte ein Spiel – die Werte erscheinen hier.";
+        string span = live.LowsFromRecording ? T("seit Messbeginn", "since start") : T("letzte 10 Sekunden", "last 10 seconds");
+        AvgText.Text = has ? $"{T("Ø", "Avg")} {live.AvgFps.ToString("0.0", Fmt)} FPS · {span}" : T("Starte ein Spiel – die Werte erscheinen hier.", "Start a game and the values appear here.");
         LowsNoteText.Text = span;
 
-        TileAvg.Text = has ? live.AvgFps.ToString("0.0", De) : "–";
-        TileLow1.Text = has ? live.Low1Fps.ToString("0.0", De) : "–";
-        TileLow01.Text = has ? live.Low01Fps.ToString("0.0", De) : "–";
-        TileFpw.Text = has && s?.GpuPowerW is { } pw && pw > 1 ? (live.AvgFps / pw).ToString("0.00", De) : "–";
-        TileCpuW.Text = s?.CpuPowerW is { } cw ? cw.ToString("0", De) : "–";
-        TileCpuLoad.Text = s?.CpuLoadPct is { } cl ? cl.ToString("0", De) : "–";
+        TileAvg.Text = has ? live.AvgFps.ToString("0.0", Fmt) : "–";
+        TileLow1.Text = has ? live.Low1Fps.ToString("0.0", Fmt) : "–";
+        TileLow01.Text = has ? live.Low01Fps.ToString("0.0", Fmt) : "–";
+        TileFpw.Text = has && s?.GpuPowerW is { } pw && pw > 1 ? (live.AvgFps / pw).ToString("0.00", Fmt) : "–";
+        TileCpuW.Text = s?.CpuPowerW is { } cw ? cw.ToString("0", Fmt) : "–";
+        TileCpuLoad.Text = s?.CpuLoadPct is { } cl ? cl.ToString("0", Fmt) : "–";
 
         if (s?.GpuPowerW is { } p && p * 1.25 > _powerMax) _powerMax = Math.Ceiling(p * 1.25 / 50) * 50;
         BarPower.Maximum = _powerMax;
@@ -207,15 +211,15 @@ public partial class AppWindow : Window
         SetBar(BarVolt, ValVolt, s?.GpuVoltMv, "0", " mV");
         SetBar(BarTemp, ValTemp, s?.GpuTempC, "0", " °C");
         SetBar(BarPower, ValPower, s?.GpuPowerW, "0", " W");
-        SetBar(BarLoad, ValLoad, s?.GpuLoadPct, "0", " %");
+        SetBar(BarLoad, ValLoad, s?.GpuLoadPct, "0", Pct);
         BarVram.Value = s?.VramUsedMb;
-        SetValue(ValVram, s?.VramUsedMb is { } vu ? (vu / 1024).ToString("0.0", De) : null, " GB");
+        SetValue(ValVram, s?.VramUsedMb is { } vu ? (vu / 1024).ToString("0.0", Fmt) : null, " GB");
     }
 
     private static void SetBar(SegmentBar bar, TextBlock text, double? value, string format, string unit)
     {
         bar.Value = value;
-        SetValue(text, value?.ToString(format, De), unit);
+        SetValue(text, value?.ToString(format, Fmt), unit);
     }
 
     /// <summary>Zahl groß, Einheit klein und grau (nur neu setzen, wenn sich etwas geändert hat).</summary>
@@ -294,9 +298,9 @@ public partial class AppWindow : Window
         if (_app == null || sender is not Button { Tag: MeasurementListItem item } button) return;
         string txt = Path.ChangeExtension(Path.Combine(_app.Settings.MeasurementFolderFull, item.Entry.File), ".txt");
         string? block = MeasurementList.ReadResultBlock(txt);
-        button.Content = block == null ? "Keine Werte" : await TryCopyAsync(block) ? "Kopiert ✓" : "Nochmal versuchen";
+        button.Content = block == null ? T("Keine Werte", "No values") : await TryCopyAsync(block) ? T("Kopiert ✓", "Copied ✓") : T("Nochmal versuchen", "Try again");
         await System.Threading.Tasks.Task.Delay(1500);
-        button.Content = "Kopieren";
+        button.Content = T("Kopieren", "Copy");
     }
 
     /// <summary>In die Zwischenablage legen. Hält ein anderes Programm sie gerade offen, wird es kurz weiter versucht.</summary>
@@ -381,7 +385,7 @@ public partial class AppWindow : Window
         RootBorder.Margin = max ? new Thickness(frame.Left + 1, frame.Top + 1, frame.Right + 1, frame.Bottom + 1) : new Thickness(0);
         RootBorder.BorderThickness = new Thickness(max ? 0 : 1);
         MaxBtn.Content = max ? "\uE923" : "\uE922";
-        MaxBtn.ToolTip = max ? "Verkleinern" : "Maximieren";
+        MaxBtn.ToolTip = max ? T("Verkleinern", "Restore") : T("Maximieren", "Maximize");
     }
 
     // ---------- Schließen ----------
@@ -393,7 +397,8 @@ public partial class AppWindow : Window
         base.OnClosing(e);
         if (_reallyClose || _app == null) return;
         var r = MessageBox.Show(this,
-            "Frame Loadout beenden?\n\n„Nein“ versteckt das Fenster nur – das Programm läuft dann im Infobereich der Taskleiste weiter (Tasten und Messen funktionieren weiter).",
+            T("Frame Loadout beenden?\n\n„Nein“ versteckt das Fenster nur – das Programm läuft dann im Infobereich der Taskleiste weiter (Tasten und Messen funktionieren weiter).",
+              $"Exit Frame Loadout?\n\n“{NoButton}” only hides the window. The program keeps running in the notification area of the taskbar (hotkeys and measuring still work)."),
             "Frame Loadout", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         // Beenden erst nach diesem Schließvorgang (siehe MainWindow.OnClosing)
         e.Cancel = true;
@@ -433,7 +438,7 @@ public partial class AppWindow : Window
             GpuTempC = 66, GpuLoadPct = 98, GpuPowerW = 214.6, GpuCoreMhz = 1905, GpuMemMhz = 7001, GpuVoltMv = 1050,
             VramUsedMb = 6420, CpuLoadPct = 31, CpuPowerW = 78,
         };
-        w.RefreshLive(live, s, hw, "Spiel.exe");
+        w.RefreshLive(live, s, hw, "Cyberpunk2077.exe");
 
         var rnd = new Random(5);
         const long freq = 10_000_000;

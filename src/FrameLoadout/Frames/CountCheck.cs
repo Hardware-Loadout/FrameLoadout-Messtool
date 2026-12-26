@@ -1,4 +1,5 @@
 using System;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout.Frames;
 
@@ -54,22 +55,29 @@ internal static class CountCheck
     {
         if (c.Status != CountCheckStatus.Mismatch) return null;
         string what = c.Ratio > 1
-            ? "Das Spiel meldet mehr Bilder, als beim Grafiktreiber ankommen – die FPS sind vermutlich zu hoch."
-            : "Beim Grafiktreiber kommen mehr Bilder an, als gezählt wurden – die FPS sind vermutlich zu niedrig.";
-        return $"Zählung unsicher: {c.Counted} Bilder gezählt, beim Grafiktreiber kamen {c.Kernel} an " +
-               $"(Verhältnis {c.Ratio.ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("de-DE"))}). {what} " +
-               "Bitte mit Afterburner oder dem Spiel-Benchmark gegenprüfen.";
+            ? T("Das Spiel meldet mehr Bilder, als beim Grafiktreiber ankommen – die FPS sind vermutlich zu hoch.",
+                "The game reports more frames than reach the graphics driver, so the FPS are probably too high.")
+            : T("Beim Grafiktreiber kommen mehr Bilder an, als gezählt wurden – die FPS sind vermutlich zu niedrig.",
+                "More frames reach the graphics driver than were counted, so the FPS are probably too low.");
+        string ratio = c.Ratio.ToString("0.00", Culture);
+        return T($"Zählung unsicher: {c.Counted} Bilder gezählt, beim Grafiktreiber kamen {c.Kernel} an (Verhältnis {ratio}). {what} " +
+                 "Bitte mit Afterburner oder dem Spiel-Benchmark gegenprüfen.",
+                 $"Count uncertain: {c.Counted} frames counted, {c.Kernel} reached the graphics driver (ratio {ratio}). {what} " +
+                 "Please check against Afterburner or the benchmark of the game.");
     }
 
     /// <summary>Eine Zeile für die Textdatei der Messung.</summary>
     public static string Describe(CountCheckResult c)
     {
-        var de = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        string ratio = c.Ratio.ToString("0.00", Culture);
         return c.Status switch
         {
-            CountCheckStatus.Ok => $"passt ({c.Counted} gezählt, {c.Kernel} beim Grafiktreiber)",
-            CountCheckStatus.Mismatch => $"UNSICHER ({c.Counted} gezählt, {c.Kernel} beim Grafiktreiber, Verhältnis {c.Ratio.ToString("0.00", de)})",
-            _ => c.Kernel > 0 || c.Counted > 0 ? "nicht möglich (zu wenige Treiber-Meldungen)" : "nicht möglich",
+            CountCheckStatus.Ok => T($"passt ({c.Counted} gezählt, {c.Kernel} beim Grafiktreiber)",
+                $"OK ({c.Counted} counted, {c.Kernel} at the graphics driver)"),
+            CountCheckStatus.Mismatch => T($"UNSICHER ({c.Counted} gezählt, {c.Kernel} beim Grafiktreiber, Verhältnis {ratio})",
+                $"UNCERTAIN ({c.Counted} counted, {c.Kernel} at the graphics driver, ratio {ratio})"),
+            _ => c.Kernel > 0 || c.Counted > 0 ? T("nicht möglich (zu wenige Treiber-Meldungen)", "not possible (too few driver events)")
+                : T("nicht möglich", "not possible"),
         };
     }
 }

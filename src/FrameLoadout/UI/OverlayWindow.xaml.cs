@@ -13,6 +13,7 @@ using FrameLoadout.Frames;
 using FrameLoadout.Native;
 using FrameLoadout.Sensors;
 using Forms = System.Windows.Forms;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout.UI;
 
@@ -31,8 +32,8 @@ internal readonly record struct OverlayLook(string Position, double FreeX, doubl
 /// </summary>
 public partial class OverlayWindow : Window
 {
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
-    private const string NV = "n. v.";
+    private static CultureInfo Fmt => Lang.Culture; // Komma oder Punkt, je nach Sprache
+    private static string NV => T("n. v.", "n/a");
     private string _corner = "ObenLinks";
     private double _freeX = 0.5, _freeY = 0.5;   // Lage bei "Frei" als Anteil des freien Platzes
     private int _bgPercent = -1;                 // Deckkraft des Hintergrunds in Prozent (-1 = noch nicht gesetzt)
@@ -98,6 +99,8 @@ public partial class OverlayWindow : Window
     {
         _graphTopMs = s.OverlayGraphSkalaMs;
         Graph.TopMs = _graphTopMs;
+        Graph.LanguageChanged();
+        LockBtn.ToolTip = LockTip(_moveMode);
         _layer?.SetScale(_graphTopMs);
         try
         {
@@ -278,20 +281,24 @@ public partial class OverlayWindow : Window
         LockBtn.Content = on ? "\uE785" : "\uE72E";
         LockBtn.Foreground = on ? BorderMove : LockNormal;
         LockBtn.Opacity = on ? 1 : 0.45;
-        LockBtn.ToolTip = on ? "Sperren: Klicks gehen wieder zum Spiel" : "Entsperren: verschieben, Größe und Deckkraft ändern";
+        LockBtn.ToolTip = LockTip(on);
         if (!on) return;
         _syncingOpacity = true;
         OpacityBar.Value = Math.Max(0, _bgPercent);
-        OpacityLabel.Text = $"{OpacityBar.Value:0} %";
+        OpacityLabel.Text = $"{OpacityBar.Value:0}{Pct}";
         _syncingOpacity = false;
     }
+
+    private static string LockTip(bool unlocked) => unlocked
+        ? T("Sperren: Klicks gehen wieder zum Spiel", "Lock: clicks go to the game again")
+        : T("Entsperren: verschieben, Größe und Deckkraft ändern", "Unlock: move, resize, change opacity");
 
     private static readonly Brush LockNormal = Frozen(0xA9, 0xB1, 0xBA);
 
     private void OpacityBar_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (OpacityLabel == null) return; // beim Laden des Fensters
-        OpacityLabel.Text = $"{OpacityBar.Value:0} %";
+        OpacityLabel.Text = $"{OpacityBar.Value:0}{Pct}";
         if (_syncingOpacity || !_moveMode) return;
         _bgPercent = (int)Math.Round(OpacityBar.Value);
         ApplyBackground();
@@ -513,11 +520,11 @@ public partial class OverlayWindow : Window
 
         if (live.HasData)
         {
-            FpsText.Text = live.Fps.ToString("0", De);
+            FpsText.Text = live.Fps.ToString("0", Fmt);
             Set(FtText, live.FrametimeMs, "0.0", " ms");
-            AvgText.Text = live.AvgFps.ToString("0", De);
-            Low1Text.Text = live.Low1Fps.ToString("0", De);
-            Low01Text.Text = live.Low01Fps.ToString("0", De);
+            AvgText.Text = live.AvgFps.ToString("0", Fmt);
+            Low1Text.Text = live.Low1Fps.ToString("0", Fmt);
+            Low01Text.Text = live.Low01Fps.ToString("0", Fmt);
         }
         else
         {
@@ -531,7 +538,7 @@ public partial class OverlayWindow : Window
         if (s?.GpuTempC >= 87) tempColor = HotBrush;
         else if (s?.GpuTempC >= 80) tempColor = WarnBrush;
         Set(GpuTemp, s?.GpuTempC, "0", " °C", tempColor);
-        Set(GpuLoad, s?.GpuLoadPct, "0", " %");
+        Set(GpuLoad, s?.GpuLoadPct, "0", Pct);
         Set(GpuPower, s?.GpuPowerW, "0.0", " W");
         Set(GpuClock, s?.GpuCoreMhz, "0", " MHz");
         // Wie Afterburner abgeschnitten, nicht gerundet (1068,75 mV -> "1068 mV").
@@ -540,8 +547,8 @@ public partial class OverlayWindow : Window
 
         // VRAM in MB wie bei Afterburner, damit sich die Werte direkt vergleichen lassen.
         double? vramShare = s?.VramUsedMb is { } vu && hw.VramTotalMb is { } vt && vt > 0 ? vu / vt : null;
-        Set(Vram, s?.VramUsedMb, "0", hw.VramTotalMb is { } tot ? $" / {tot.ToString("0", De)} MB" : " MB");
-        Plain(VramPct, vramShare is { } vs ? (vs * 100).ToString("0", De) + " %" : "");
+        Set(Vram, s?.VramUsedMb, "0", hw.VramTotalMb is { } tot ? $" / {tot.ToString("0", Fmt)} MB" : " MB");
+        Plain(VramPct, vramShare is { } vs ? (vs * 100).ToString("0", Fmt) + Pct : "");
         VramScale.ScaleX = Share(vramShare);
         bool vramWarn = vramShare >= 0.92; // fast voll -> Balken wird orange
         if (vramWarn != _vramWarn)
@@ -551,27 +558,27 @@ public partial class OverlayWindow : Window
             else VramBar.ClearValue(System.Windows.Shapes.Shape.FillProperty);
         }
 
-        Set(FanRpm, s?.FanRpm, "0", " U/min");
-        Plain(FanPct, s?.FanPct is { } fp ? fp.ToString("0", De) + " %" : "");
+        Set(FanRpm, s?.FanRpm, "0", T(" U/min", " rpm"));
+        Plain(FanPct, s?.FanPct is { } fp ? fp.ToString("0", Fmt) + Pct : "");
         FanScale.ScaleX = Share(s?.FanPct / 100);
 
-        Set(CpuLoad, s?.CpuLoadPct, "0", " %");
+        Set(CpuLoad, s?.CpuLoadPct, "0", Pct);
         CpuScale.ScaleX = Share(s?.CpuLoadPct / 100);
         // Temperatur und Watt des Prozessors nur zeigen, wenn sie lesbar sind (ohne Treiber nicht).
         string cpuExtra = "";
-        if (s?.CpuTempC is { } ct) cpuExtra = ct.ToString("0", De) + " °C";
-        if (s?.CpuPowerW is { } cp) cpuExtra += (cpuExtra.Length > 0 ? " · " : "") + cp.ToString("0", De) + " W";
+        if (s?.CpuTempC is { } ct) cpuExtra = ct.ToString("0", Fmt) + " °C";
+        if (s?.CpuPowerW is { } cp) cpuExtra += (cpuExtra.Length > 0 ? " · " : "") + cp.ToString("0", Fmt) + " W";
         Plain(CpuExtra, cpuExtra);
 
         double? ramShare = s?.RamUsedMb is { } ru && hw.RamTotalMb > 0 ? ru / hw.RamTotalMb : null;
         Set(Ram, s?.RamUsedMb, "0", " MB");
-        Plain(RamPct, ramShare is { } rs ? (rs * 100).ToString("0", De) + " %" : "");
+        Plain(RamPct, ramShare is { } rs ? (rs * 100).ToString("0", Fmt) + Pct : "");
         RamScale.ScaleX = Share(ramShare);
 
         Plain(ProcText, string.IsNullOrEmpty(processName)
-            ? "Kein Spiel erkannt"
-            : $"{processName} · {FrameSourceNames.Of(live.Source)}"
-              + (live.Check.Status == CountCheckStatus.Mismatch ? " · ZÄHLUNG UNSICHER" : ""));
+            ? T("Kein Spiel erkannt", "No game detected")
+            : $"{processName} · {(live.HasData ? FrameSourceNames.Of(live.Source) : T("keine Bilder", "no frames"))}"
+              + (live.Check.Status == CountCheckStatus.Mismatch ? T(" · ZÄHLUNG UNSICHER", " · COUNT UNCERTAIN") : ""));
     }
 
     /// <summary>Kartenname für die schmale Kopfzeile: ohne „NVIDIA“/„AMD“ davor, damit das Modell auch neben „REC“ ganz zu lesen ist.</summary>
@@ -595,10 +602,10 @@ public partial class OverlayWindow : Window
     /// <summary>Messwert setzen: Zahl hell und groß, Einheit kleiner und grau. Fehlt der Wert, steht "n. v." da.</summary>
     private static void Set(TextBlock tb, double? v, string format, string unit, Brush? color = null)
     {
-        string? num = v?.ToString(format, De);
+        string? num = v?.ToString(format, Fmt);
         string mark = "";
         if (color != null) mark = ReferenceEquals(color, HotBrush) ? "!h" : "!w";
-        string key = num + unit + mark;
+        string key = (num ?? NV) + unit + mark;
         if (tb.Tag as string == key) return;
         tb.Tag = key;
         tb.Inlines.Clear();

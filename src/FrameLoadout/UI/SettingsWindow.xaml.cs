@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout.UI;
 
@@ -28,25 +29,27 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         _overlayKey = HotkeyDef.Parse(settings.TasteOverlay);
         _measureKey = HotkeyDef.Parse(settings.TasteMessung);
-        KeyOverlay.Text = _overlayKey?.Display() ?? "keine";
-        KeyMeasure.Text = _measureKey?.Display() ?? "keine";
+        KeyOverlay.Text = _overlayKey?.Display() ?? T("keine", "none");
+        KeyMeasure.Text = _measureKey?.Display() ?? T("keine", "none");
+        foreach (ComboBoxItem item in LanguageBox.Items)
+            if ((string)item.Tag == settings.Sprache) LanguageBox.SelectedItem = item;
         foreach (ComboBoxItem item in Corner.Items)
             if ((string)item.Tag == settings.OverlayEcke) Corner.SelectedItem = item;
         if (Corner.SelectedItem == null) Corner.SelectedIndex = 0;
         ScaleSlider.ValueChanged += (_, _) =>
         {
-            ScaleText.Text = $"{ScaleSlider.Value * 100:0} %";
+            ScaleText.Text = $"{ScaleSlider.Value * 100:0}{Pct}";
             Preview();
         };
         ScaleSlider.Value = settings.OverlayGroesse;
-        ScaleText.Text = $"{ScaleSlider.Value * 100:0} %";
+        ScaleText.Text = $"{ScaleSlider.Value * 100:0}{Pct}";
         OpacitySlider.ValueChanged += (_, _) =>
         {
-            OpacityText.Text = $"{OpacitySlider.Value:0} %";
+            OpacityText.Text = $"{OpacitySlider.Value:0}{Pct}";
             Preview();
         };
         OpacitySlider.Value = settings.OverlayDeckkraft;
-        OpacityText.Text = $"{OpacitySlider.Value:0} %";
+        OpacityText.Text = $"{OpacitySlider.Value:0}{Pct}";
         Corner.SelectionChanged += (_, _) => Preview();
         FillScreens(settings.OverlayBildschirm);
         ScreenBox.SelectionChanged += (_, _) => Preview();
@@ -71,12 +74,12 @@ public partial class SettingsWindow : Window
             CardName.IsEnabled = false;
             return;
         }
-        string model = _hw.GpuSubsystemId is { } id ? $" (Modell {id})" : "";
+        string model = _hw.GpuSubsystemId is { } id ? $" ({T("Modell", "model")} {id})" : "";
         CardDetected.Text = Sensors.HardwareInfo.DisplayName(_hw.GpuName, _hw.GpuVendor, _hw.GpuBoardPartner) + model;
         if (Sensors.CardNames.Key(_hw.GpuPciId, _hw.GpuSubsystemId) == null)
         {
             CardName.IsEnabled = false;
-            CardHint.Text = "Das genaue Modell dieser Karte meldet Windows nicht – ein eigener Name ist hier nicht möglich.";
+            CardHint.Text = T("Das genaue Modell dieser Karte meldet Windows nicht – ein eigener Name ist hier nicht möglich.", "Windows does not report the exact model of this card, so it cannot get its own name.");
             return;
         }
         CardName.Text = Sensors.CardNames.Get(_s.KartenNamen, _hw.GpuPciId, _hw.GpuSubsystemId) ?? "";
@@ -109,14 +112,14 @@ public partial class SettingsWindow : Window
         {
             var b = s.Bounds;
             string nummer = s.DeviceName.Replace(@"\\.\DISPLAY", "", StringComparison.OrdinalIgnoreCase);
-            string name = s.Primary ? "Hauptbildschirm" : "Bildschirm " + nummer;
+            string name = s.Primary ? T("Hauptbildschirm", "Main monitor") : T("Bildschirm ", "Monitor ") + nummer;
             string lage = "";
             if (!s.Primary)
             {
-                if (b.Left >= haupt.Right) lage = ", rechts";
-                else if (b.Right <= haupt.Left) lage = ", links";
-                else if (b.Bottom <= haupt.Top) lage = ", oben";
-                else if (b.Top >= haupt.Bottom) lage = ", unten";
+                if (b.Left >= haupt.Right) lage = T(", rechts", ", right");
+                else if (b.Right <= haupt.Left) lage = T(", links", ", left");
+                else if (b.Bottom <= haupt.Top) lage = T(", oben", ", above");
+                else if (b.Top >= haupt.Bottom) lage = T(", unten", ", below");
             }
             ScreenBox.Items.Add(new ComboBoxItem { Tag = s.Primary ? "" : s.DeviceName, Content = $"{name} ({b.Width} × {b.Height}{lage})" });
         }
@@ -170,10 +173,12 @@ public partial class SettingsWindow : Window
             });
         }
         bool moving = _overlay.MoveMode;
-        MoveBtn.Content = moving ? "Fertig" : "Verschieben";
+        MoveBtn.Content = moving ? T("Fertig", "Done") : T("Verschieben", "Move");
         MoveHint.Text = moving
-            ? "Jetzt das Overlay (oranger Rand) mit gedrückter linker Maustaste an den gewünschten Platz ziehen, an den Ecken größer oder kleiner. Danach „Fertig“ anklicken."
-            : "Einen festen Platz wählen – oder „Verschieben“ anklicken und das Overlay mit der Maus selbst hinziehen. Im Betrieb geht das auch über das kleine Schloss im Overlay.";
+            ? T("Jetzt das Overlay (oranger Rand) mit gedrückter linker Maustaste an den gewünschten Platz ziehen, an den Ecken größer oder kleiner. Danach „Fertig“ anklicken.",
+                "Now drag the overlay (orange border) with the left mouse button to where you want it, and pull a corner to resize it. Then click “Done”.")
+            : T("Einen festen Platz wählen – oder „Verschieben“ anklicken und das Overlay mit der Maus selbst hinziehen. Im Betrieb geht das auch über das kleine Schloss im Overlay.",
+                "Choose a fixed position, or click “Move” and drag the overlay with the mouse. While playing, the small lock in the overlay does the same.");
     }
 
     /// <summary>Einstellungsfenster als PNG speichern (nur zur Kontrolle der Anordnung, Aufruf "--fenstervorschau").</summary>
@@ -191,7 +196,7 @@ public partial class SettingsWindow : Window
 
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Ordner für die Messungen wählen" };
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = T("Ordner für die Messungen wählen", "Choose the folder for the results") };
         string current = Path.IsPathRooted(Folder.Text) ? Folder.Text : Path.Combine(AppContext.BaseDirectory, Folder.Text);
         if (Directory.Exists(current)) dlg.InitialDirectory = current;
         if (dlg.ShowDialog(this) == true) Folder.Text = dlg.FolderName;
@@ -201,26 +206,27 @@ public partial class SettingsWindow : Window
     {
         if (_overlayKey is { } a && _measureKey is { } b && a == b)
         {
-            MessageBox.Show(this, "Overlay und Messung brauchen zwei verschiedene Tasten.", "Einstellungen", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, T("Overlay und Messung brauchen zwei verschiedene Tasten.", "The overlay and measuring need two different keys."), T("Einstellungen", "Settings"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (!int.TryParse(Interval.Text.Trim(), out int interval) || interval < 100 || interval > 5000)
         {
-            MessageBox.Show(this, "Abfrage bitte als Zahl zwischen 100 und 5000 (Millisekunden) eintragen.", "Einstellungen", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, T("Abfrage bitte als Zahl zwischen 100 und 5000 (Millisekunden) eintragen.", "Please enter a sensor interval between 100 and 5000 (milliseconds)."), T("Einstellungen", "Settings"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (!int.TryParse(Duration.Text.Trim(), out int dur) || dur < 0 || dur > 3600)
         {
-            MessageBox.Show(this, "Feste Dauer bitte als Zahl zwischen 0 und 3600 (Sekunden) eintragen. 0 = aus.", "Einstellungen", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, T("Feste Dauer bitte als Zahl zwischen 0 und 3600 (Sekunden) eintragen. 0 = aus.", "Please enter a fixed duration between 0 and 3600 (seconds). 0 = off."), T("Einstellungen", "Settings"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         if (!double.TryParse(GraphScale.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double scale) || scale < 5 || scale > 500)
         {
-            MessageBox.Show(this, "Graph-Skala bitte als Zahl zwischen 5 und 500 (Millisekunden) eintragen. Standard: 50.", "Einstellungen", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, T("Graph-Skala bitte als Zahl zwischen 5 und 500 (Millisekunden) eintragen. Standard: 50.", "Please enter a graph scale between 5 and 500 (milliseconds). Default: 50."), T("Einstellungen", "Settings"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
+        _s.Sprache = LanguageBox.SelectedItem is ComboBoxItem lang ? (string)lang.Tag : "";
         _s.OverlayGraphSkalaMs = scale;
         _s.TasteOverlay = _overlayKey?.ToStorage() ?? "";
         _s.TasteMessung = _measureKey?.ToStorage() ?? "";

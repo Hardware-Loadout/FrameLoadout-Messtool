@@ -50,6 +50,10 @@ Programme, die Afterburner-Texte einlesen, können sie direkt verwenden:
 Fehlt die Leistungsmessung, fehlen die drei Watt-Zeilen; fehlt die Spannung, fehlen die zwei Volt-Zeilen.
 Ein Einleser soll alle Zusatzzeilen daher als **optional** behandeln; alte Afterburner-Texte haben sie nie.
 
+**Sprache (ab 0.9.0):** Feldnamen, Spaltennamen, Zahlenformat und der Afterburner-Block sind in beiden Sprachen gleich.
+Nur Texte für Menschen folgen der eingestellten Sprache: die `.txt`-Datei, `warnings` und die Auswahlwerte in `userInfo`
+(z. B. `"Werkszustand"` oder `"Stock"`, `"Aus"` oder `"Off"`, `"DLSS Qualität"` oder `"DLSS Quality"`).
+
 Feldnamen sind **stabil**. Neue Felder können in späteren Versionen dazukommen. Bestehende werden nicht
 umbenannt. Bei inkompatiblen Änderungen wird `formatVersion` erhöht. Felder, die nicht verfügbar sind,
 haben den Wert `null` (sie fehlen nie).

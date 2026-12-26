@@ -4,6 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using Forms = System.Windows.Forms;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout.UI;
 
@@ -11,8 +12,6 @@ namespace FrameLoadout.UI;
 internal sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
-    private readonly Forms.ToolStripMenuItem _overlayItem;
-    private readonly Forms.ToolStripMenuItem _measureItem;
     private readonly Icon _ico;
     private readonly IntPtr _hIcon;
 
@@ -23,19 +22,24 @@ internal sealed class TrayIcon : IDisposable
     {
         (_ico, _hIcon) = CreateIcon();
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Frame Loadout öffnen", null, (_, _) => app.ShowMainWindow());
-        _overlayItem = new Forms.ToolStripMenuItem("Overlay ein/aus", null, (_, _) => app.ToggleOverlay());
-        _measureItem = new Forms.ToolStripMenuItem("Messung starten", null, (_, _) => app.ToggleMeasurement());
-        menu.Items.Add(_overlayItem);
-        menu.Items.Add(_measureItem);
-        menu.Items.Add("Messordner öffnen", null, (_, _) => app.OpenMeasurementFolder());
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Beenden", null, (_, _) => app.Exit());
-        menu.Opening += (_, _) =>
+        var open = new Forms.ToolStripMenuItem("", null, (_, _) => app.ShowMainWindow());
+        var overlay = new Forms.ToolStripMenuItem("", null, (_, _) => app.ToggleOverlay());
+        var measure = new Forms.ToolStripMenuItem("", null, (_, _) => app.ToggleMeasurement());
+        var folder = new Forms.ToolStripMenuItem("", null, (_, _) => app.OpenMeasurementFolder());
+        var exit = new Forms.ToolStripMenuItem("", null, (_, _) => app.Exit());
+        menu.Items.AddRange(new Forms.ToolStripItem[] { open, overlay, measure, folder, new Forms.ToolStripSeparator(), exit });
+
+        // Beschriftung bei jedem Öffnen neu: folgt dem Zustand und der eingestellten Sprache
+        void Label()
         {
-            _overlayItem.Text = app.OverlayVisible ? "Overlay ausblenden" : "Overlay einblenden";
-            _measureItem.Text = app.Measure.IsRunning ? "Messung stoppen" : "Messung starten";
-        };
+            open.Text = T("Frame Loadout öffnen", "Open Frame Loadout");
+            overlay.Text = app.OverlayVisible ? T("Overlay ausblenden", "Hide overlay") : T("Overlay einblenden", "Show overlay");
+            measure.Text = app.Measure.IsRunning ? T("Messung stoppen", "Stop measuring") : T("Messung starten", "Start measuring");
+            folder.Text = T("Messordner öffnen", "Open results folder");
+            exit.Text = T("Beenden", "Exit");
+        }
+        Label(); // schon jetzt, damit das Menü beim ersten Öffnen die richtige Größe hat
+        menu.Opening += (_, _) => Label();
 
         _icon = new Forms.NotifyIcon
         {

@@ -12,13 +12,14 @@ using FrameLoadout.Measurement;
 using FrameLoadout.Native;
 using FrameLoadout.Sensors;
 using FrameLoadout.UI;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout;
 
 /// <summary>Steuert alles: Messung, Overlay, Tasten, Fenster.</summary>
 internal sealed class AppController : IDisposable
 {
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
+    private static CultureInfo Fmt => Lang.Culture; // Komma oder Punkt, je nach Sprache
     private const string AppTitle = "Frame Loadout";
 
     private OverlayWindow? _overlay;
@@ -48,7 +49,8 @@ internal sealed class AppController : IDisposable
     private bool _hiddenHintPending; // Hinweis-Sprechblase zeigen, sobald das Spiel den Bildschirm wieder freigibt
     private bool _hiddenHintShown;   // nur einmal je Programmlauf
     public string? CurrentProcessName { get; private set; }
-    public string? LastResultText { get; private set; }
+    private MeasurementFile? _lastResult; // für die Anzeige „Letzte Messung“ (folgt der eingestellten Sprache)
+    public string? LastResultText => _lastResult == null ? null : ResultText(_lastResult, LastFolderFile);
     public string? LastFolderFile { get; private set; }
 
     public string? WarningText
@@ -65,6 +67,7 @@ internal sealed class AppController : IDisposable
     public void Start()
     {
         Settings = AppSettings.Load();
+        Set(Settings.Sprache);
         // Vor dem ersten Fenster festlegen: ohne Grafikkarte zeichnen (kein Grafikspeicher, nichts weg vom Spiel).
         if (!Settings.FensterMitGrafikkarte)
             System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
@@ -110,7 +113,8 @@ internal sealed class AppController : IDisposable
         if (!_hotkeys.Register(HotkeyManager.IdMeasure, m)) problems.Add(m?.Display() ?? "?");
         _hotkeyWarning = problems.Count == 0
             ? null
-            : $"Taste(n) {string.Join(", ", problems)} werden schon von einem anderen Programm benutzt. Bitte in den Einstellungen andere wählen.";
+            : T($"Taste(n) {string.Join(", ", problems)} werden schon von einem anderen Programm benutzt. Bitte in den Einstellungen andere wählen.",
+                $"Another program already uses: {string.Join(", ", problems)}. Please choose different keys in the settings.");
         if (_hotkeyWarning != null) Log.Error(_hotkeyWarning);
     }
 
@@ -176,7 +180,7 @@ internal sealed class AppController : IDisposable
                 RefreshWindowStatus();
                 Diag.End("Hauptfenster", d4);
                 long d5 = Diag.Begin();
-                _tray?.SetStatus(Measure.IsRunning ? $"{AppTitle} – Messung läuft ({Measure.Elapsed:mm\\:ss})" : AppTitle);
+                _tray?.SetStatus(Measure.IsRunning ? $"{AppTitle} – {T("Messung läuft", "measuring")} ({Measure.Elapsed:mm\\:ss})" : AppTitle);
                 Diag.End("Taskleisten-Symbol", d5);
             }
 
@@ -218,8 +222,9 @@ internal sealed class AppController : IDisposable
         {
             _hiddenHintPending = false;
             _hiddenHintShown = true;
-            _tray?.ShowBalloon("Overlay war im Spiel nicht zu sehen",
-                "Das Spiel lief im exklusiven Vollbild. Gemessen wurde trotzdem. Tipp: im Spiel „Randlos“ wählen oder das Overlay in den Einstellungen auf einen anderen Bildschirm legen.");
+            _tray?.ShowBalloon(T("Overlay war im Spiel nicht zu sehen", "The overlay was hidden in the game"),
+                T("Das Spiel lief im exklusiven Vollbild. Gemessen wurde trotzdem. Tipp: im Spiel „Randlos“ wählen oder das Overlay in den Einstellungen auf einen anderen Bildschirm legen.",
+                  "The game ran in exclusive fullscreen. Measuring still worked. Tip: choose “Borderless” in the game or put the overlay on another monitor in the settings."));
         }
     }
 
@@ -324,11 +329,8 @@ internal sealed class AppController : IDisposable
             if (r == null) return;
             _window?.RefreshList();
 
-            var d = r.File.Fps.Displayed;
             LastFolderFile = r.JsonPath;
-            LastResultText = d.Avg is { } avg
-                ? $"{Path.GetFileName(r.JsonPath)}\nØ {avg.ToString("0.0", De)} FPS · 1 % {Num(d.Low1)} · 0,1 % {Num(d.Low01)} · {Num(r.File.Gpu.PowerAvgW)} W"
-                : $"{Path.GetFileName(r.JsonPath)}\nKeine Bilder erfasst – lief ein Spiel im Vordergrund?";
+            _lastResult = r.File;
 
             if (Settings.FensterNachMessung)
             {
@@ -345,18 +347,27 @@ internal sealed class AppController : IDisposable
             }
             else
             {
-                _tray?.ShowBalloon("Messung gespeichert", LastResultText);
+                _tray?.ShowBalloon(T("Messung gespeichert", "Measurement saved"), LastResultText ?? "");
             }
         }
         catch (Exception ex)
         {
             Log.Error("Messung speichern", ex);
-            MessageBox.Show("Die Messung konnte nicht gespeichert werden:\n" + ex.Message, AppTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(T("Die Messung konnte nicht gespeichert werden:\n", "The measurement could not be saved:\n") + ex.Message, AppTitle, MessageBoxButton.OK, MessageBoxImage.Error);
         }
         _main?.Refresh();
     }
 
-    private static string Num(double? v) => v.HasValue ? v.Value.ToString("0.#", De) : "n. v.";
+    private static string ResultText(MeasurementFile f, string? path)
+    {
+        var d = f.Fps.Displayed;
+        string text = d.Avg is { } avg
+            ? T("Ø ", "Avg ") + $"{avg.ToString("0.0", Fmt)} FPS · 1{Pct} {Num(d.Low1)} · {T("0,1 %", "0.1%")} {Num(d.Low01)} · {Num(f.Gpu.PowerAvgW)} W"
+            : T("Keine Bilder erfasst – lief ein Spiel im Vordergrund?", "No frames recorded. Was a game in the foreground?");
+        return Path.GetFileName(path) + "\n" + text;
+    }
+
+    private static string Num(double? v) => v.HasValue ? v.Value.ToString("0.#", Fmt) : T("n. v.", "n/a");
 
     public void OpenSettings(Window owner)
     {
@@ -368,6 +379,7 @@ internal sealed class AppController : IDisposable
         var w = new SettingsWindow(Settings, _overlay, Sensors.Info) { Owner = owner };
         w.ShowDialog();
         if (_overlay != null) _overlay.LockAvailable = true;
+        Set(Settings.Sprache);     // vor den Tasten: deren Warnung ist auch übersetzt
         RegisterHotkeys();
         Sensors.IntervalMs = Settings.AbfrageIntervallMs;
         Tones.Enabled = Settings.Signaltoene;
@@ -394,23 +406,28 @@ internal sealed class AppController : IDisposable
             var outcome = await Task.Run(() => PerfLogPermission.Request(out code));
             string? head = outcome switch
             {
-                PerfLogPermission.Outcome.Added => "Erledigt: Dein Windows-Benutzer ist jetzt in der Gruppe „Leistungsprotokollbenutzer“.",
-                PerfLogPermission.Outcome.AlreadyMember => "Dein Windows-Benutzer ist schon in der Gruppe „Leistungsprotokollbenutzer“ eingetragen.",
+                PerfLogPermission.Outcome.Added => T("Erledigt: Dein Windows-Benutzer ist jetzt in der Gruppe „Leistungsprotokollbenutzer“.", "Done: your Windows user is now in the group “Performance Log Users”."),
+                PerfLogPermission.Outcome.AlreadyMember => T("Dein Windows-Benutzer ist schon in der Gruppe „Leistungsprotokollbenutzer“ eingetragen.", "Your Windows user is already in the group “Performance Log Users”."),
                 _ => null,
             };
             if (outcome == PerfLogPermission.Outcome.Cancelled) return;
             if (head == null)
             {
                 MessageBox.Show(owner,
-                    $"Die Berechtigung konnte nicht eingerichtet werden (Code {code}).\n\n" +
-                    "Ersatzweise: Frame Loadout beenden und per Rechtsklick „Als Administrator ausführen“ starten.",
+                    T($"Die Berechtigung konnte nicht eingerichtet werden (Code {code}).\n\n" +
+                      "Ersatzweise: Frame Loadout beenden und per Rechtsklick „Als Administrator ausführen“ starten.",
+                      $"The permission could not be set up (code {code}).\n\n" +
+                      "Alternative: exit Frame Loadout, right-click it and choose “Run as administrator”."),
                     AppTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             var answer = MessageBox.Show(owner,
-                head + "\n\nWindows übernimmt das erst nach einem Ab- und Anmelden (oder einem Neustart des PCs). " +
+                head + "\n\n" + T("Windows übernimmt das erst nach einem Ab- und Anmelden (oder einem Neustart des PCs). " +
                 "Danach misst Frame Loadout ganz normal mit Doppelklick.\n\n" +
                 "Soll Frame Loadout bis dahin jetzt als Administrator neu starten? Dann kannst du sofort messen.",
+                "Windows applies this after you sign out and in again (or restart the PC). " +
+                "From then on Frame Loadout measures with a normal double-click.\n\n" +
+                "Restart Frame Loadout as administrator until then? You can measure right away."),
                 AppTitle, MessageBoxButton.YesNo, MessageBoxImage.Information);
             if (answer == MessageBoxResult.Yes && !Measure.IsRunning && PerfLogPermission.RestartElevated())
             {
@@ -450,7 +467,8 @@ internal sealed class AppController : IDisposable
         if (Measure.IsRunning || Measure.IsStopping)
         {
             var answer = MessageBox.Show(
-                "Es läuft gerade eine Messung. Wenn du jetzt beendest, geht sie verloren.\n\nTrotzdem beenden?",
+                T("Es läuft gerade eine Messung. Wenn du jetzt beendest, geht sie verloren.\n\nTrotzdem beenden?",
+                  "A measurement is running. If you exit now, it is lost.\n\nExit anyway?"),
                 AppTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
             if (answer != MessageBoxResult.Yes) return;
         }

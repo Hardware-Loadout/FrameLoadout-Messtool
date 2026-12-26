@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Input;
 using System.Windows.Interop;
 using FrameLoadout.Native;
+using static FrameLoadout.Lang;
 
 namespace FrameLoadout;
 
@@ -54,9 +55,9 @@ internal readonly record struct HotkeyDef(Key Key, ModifierKeys Modifiers)
     public string Display()
     {
         var parts = new List<string>();
-        if (Modifiers.HasFlag(ModifierKeys.Control)) parts.Add("Strg");
+        if (Modifiers.HasFlag(ModifierKeys.Control)) parts.Add(T("Strg", "Ctrl"));
         if (Modifiers.HasFlag(ModifierKeys.Alt)) parts.Add("Alt");
-        if (Modifiers.HasFlag(ModifierKeys.Shift)) parts.Add("Umschalt");
+        if (Modifiers.HasFlag(ModifierKeys.Shift)) parts.Add(T("Umschalt", "Shift"));
         if (Modifiers.HasFlag(ModifierKeys.Windows)) parts.Add("Win");
         parts.Add(KeyName(Key));
         return string.Join(" + ", parts);
@@ -68,20 +69,20 @@ internal readonly record struct HotkeyDef(Key Key, ModifierKeys Modifiers)
         Key.Multiply => "Num *",
         Key.Subtract => "Num -",
         Key.Add => "Num +",
-        Key.Decimal => "Num ,",
+        Key.Decimal => T("Num ,", "Num ."),
         >= Key.NumPad0 and <= Key.NumPad9 => "Num " + (k - Key.NumPad0),
         >= Key.D0 and <= Key.D9 => (k - Key.D0).ToString(),
-        Key.Scroll => "Rollen",
+        Key.Scroll => T("Rollen", "Scroll Lock"),
         Key.Pause => "Pause",
-        Key.Insert => "Einfg",
-        Key.Home => "Pos1",
-        Key.End => "Ende",
-        Key.PageUp => "Bild auf",
-        Key.PageDown => "Bild ab",
+        Key.Insert => T("Einfg", "Insert"),
+        Key.Home => T("Pos1", "Home"),
+        Key.End => T("Ende", "End"),
+        Key.PageUp => T("Bild auf", "Page Up"),
+        Key.PageDown => T("Bild ab", "Page Down"),
         _ => k.ToString(),
     };
 
-    public static string DisplayOf(string? stored) => Parse(stored)?.Display() ?? "keine";
+    public static string DisplayOf(string? stored) => Parse(stored)?.Display() ?? T("keine", "none");
 }
 
 /// <summary>
