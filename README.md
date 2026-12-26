@@ -187,4 +187,8 @@ game.
 
 [GPL-3.0](LICENSE). You may use, change and share it. If you distribute a changed version, its source has to stay open too.
 
+**Name and logo:** The license covers the code. The names and logos of Frame Loadout and Hardware Loadout are not part of it
+(folder `logo`, the app icon and the logos in the pictures). You may pass on unchanged copies as they are. If you distribute a
+changed version, give it a different name and a different logo.
+
 Made by [Hardware Loadout](https://hardwareloadout.at). Not affiliated with MSI, NVIDIA, AMD or Intel.

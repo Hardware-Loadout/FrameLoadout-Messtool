@@ -46,4 +46,4 @@ FRAME LOADOUT – QUICK START
 4. RESULTS
    In the folder "Messungen" next to the .exe: .txt (readable), .json (summary), _frames.csv (every frame).
 
-Source code: https://github.com/Hardware-Loadout/FrameLoadout-Messtool   License: GPL-3.0
+Source code: https://github.com/Hardware-Loadout/FrameLoadout-Messtool   License: GPL-3.0 (code only, not name and logo)

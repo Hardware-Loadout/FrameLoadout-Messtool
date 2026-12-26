@@ -283,3 +283,7 @@ Alte CSV-Dateien neu ausrechnen: `FrameLoadout.exe --auswerten "pfad\datei_frame
 
 [GPL-3.0](LICENSE): Du darfst das Programm nutzen, ändern und weitergeben. Gibst du eine geänderte Version weiter,
 muss auch deren Quelltext offen sein.
+
+**Name und Logo:** Die Lizenz gilt für den Code. Name und Logo von Frame Loadout und Hardware Loadout gehören nicht dazu
+(Ordner `logo`, das Programmsymbol und die Logos in den Bildern). Unveränderte Kopien darfst du so weitergeben, wie sie sind.
+Gibst du eine geänderte Version weiter, gib ihr einen anderen Namen und ein anderes Logo.
