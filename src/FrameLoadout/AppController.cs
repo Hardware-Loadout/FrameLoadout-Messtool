@@ -338,8 +338,8 @@ internal sealed class AppController : IDisposable
                 if (dlg.ShowDialog() == true && dlg.Info != null)
                 {
                     r.File.UserInfo = dlg.Info;
-                    MeasurementController.WriteJson(r);
-                    MeasurementController.WriteText(r);
+                    ResultFiles.WriteJson(r);
+                    TextReport.Write(r);
                     dlg.RememberInputs(Settings.LetzteAngaben);
                     Settings.Save();
                     _window?.RefreshList();

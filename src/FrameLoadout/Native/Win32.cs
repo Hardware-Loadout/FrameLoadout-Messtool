@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace FrameLoadout.Native;
 
@@ -122,7 +121,7 @@ internal static class Win32
     private static extern IntPtr OpenProcess(uint access, bool inherit, uint processId);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool QueryFullProcessImageNameW(IntPtr process, uint flags, StringBuilder name, ref uint size);
+    private static extern bool QueryFullProcessImageNameW(IntPtr process, uint flags, [Out] char[] name, ref uint size);
 
     [DllImport("kernel32.dll")]
     private static extern bool CloseHandle(IntPtr handle);
@@ -140,9 +139,9 @@ internal static class Win32
         if (h == IntPtr.Zero) return null;
         try
         {
-            var sb = new StringBuilder(1024);
-            uint size = (uint)sb.Capacity;
-            return QueryFullProcessImageNameW(h, 0, sb, ref size) ? sb.ToString() : null;
+            var name = new char[1024];
+            uint size = (uint)name.Length; // danach: Länge ohne Endzeichen
+            return QueryFullProcessImageNameW(h, 0, name, ref size) ? new string(name, 0, (int)size) : null;
         }
         finally
         {
@@ -154,7 +153,7 @@ internal static class Win32
     {
         IntPtr hwnd = GetForegroundWindow();
         if (hwnd == IntPtr.Zero) return 0;
-        GetWindowThreadProcessId(hwnd, out uint pid);
+        _ = GetWindowThreadProcessId(hwnd, out uint pid);
         return (int)pid;
     }
 }

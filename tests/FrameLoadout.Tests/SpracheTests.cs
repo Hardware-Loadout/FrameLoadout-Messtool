@@ -134,7 +134,7 @@ public sealed class SpracheTests : IDisposable
         var c = new CountCheckResult(CountCheckStatus.Mismatch, 120, 60, 2);
         Assert.Equal("UNCERTAIN (120 counted, 60 at the graphics driver, ratio 2.00)", CountCheck.Describe(c));
         Assert.StartsWith("Count uncertain: 120 frames counted", CountCheck.Warning(c));
-        Assert.Contains("1.5 s", MeasurementController.LongFrameWarning(1500));
+        Assert.Contains("1.5 s", MeasurementSummary.LongFrameWarning(1500));
     }
 
     private MeasurementResult Schreiben(string name)
@@ -154,8 +154,8 @@ public sealed class SpracheTests : IDisposable
         r.File.Gpu.PowerAvgW = 200.5;
         r.File.Gpu.VramMaxMb = 6400;
         r.File.UserInfo = new UserInfoJson { Game = "My Game", Resolution = "2560x1440", Preset = "High", State = "Stock", Note = "x" };
-        r.AfterburnerText = MeasurementController.AfterburnerBlock(r);
-        MeasurementController.WriteText(r);
+        r.AfterburnerText = AfterburnerText.Block(r);
+        TextReport.Write(r);
         return r;
     }
 

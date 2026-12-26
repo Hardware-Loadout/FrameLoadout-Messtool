@@ -254,7 +254,7 @@ internal sealed unsafe class EtwSession : IDisposable
         IntPtr p = NewProperties(0, 0);
         try
         {
-            ControlTraceW(0, name, p, EVENT_TRACE_CONTROL_STOP);
+            _ = ControlTraceW(0, name, p, EVENT_TRACE_CONTROL_STOP);
         }
         finally
         {
@@ -266,12 +266,12 @@ internal sealed unsafe class EtwSession : IDisposable
     {
         if (_session != 0)
         {
-            ControlTraceW(_session, null, _props, EVENT_TRACE_CONTROL_STOP);
+            _ = ControlTraceW(_session, null, _props, EVENT_TRACE_CONTROL_STOP);
             _session = 0;
         }
         if (_trace != InvalidHandle)
         {
-            CloseTrace(_trace);
+            _ = CloseTrace(_trace);
             _trace = InvalidHandle;
         }
         _thread?.Join(3000);

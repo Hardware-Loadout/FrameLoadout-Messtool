@@ -12,6 +12,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Strengere Code-Prüfung von Microsoft; bewusste Ausnahmen stehen in .editorconfig -->
+    <AnalysisLevel>10.0-recommended</AnalysisLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>FrameLoadout</AssemblyName>
     <RootNamespace>FrameLoadout</RootNamespace>
@@ -48,6 +50,11 @@
   <ItemGroup>
     <!-- Das Test-Projekt (tests\FrameLoadout.Tests) darf die internen Rechenklassen aufrufen -->
     <InternalsVisibleTo Include="FrameLoadout.Tests" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Kontrollbilder und Prüfläufe für die Entwicklung kommen nicht in die fertige .exe -->
+    <Compile Remove="DevTools\**" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">

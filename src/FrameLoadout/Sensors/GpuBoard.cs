@@ -131,7 +131,7 @@ internal static class GpuBoard
     private static extern bool SetupDiEnumDeviceInfo(IntPtr set, uint index, ref SP_DEVINFO_DATA data);
 
     [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern bool SetupDiGetDeviceInstanceIdW(IntPtr set, ref SP_DEVINFO_DATA data, StringBuilder id, int size, out int required);
+    private static extern bool SetupDiGetDeviceInstanceIdW(IntPtr set, ref SP_DEVINFO_DATA data, [Out] char[] id, int size, out int required);
 
     [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool SetupDiGetDeviceRegistryPropertyW(IntPtr set, ref SP_DEVINFO_DATA data, uint property,
@@ -153,10 +153,10 @@ internal static class GpuBoard
             {
                 var data = new SP_DEVINFO_DATA { cbSize = (uint)Marshal.SizeOf<SP_DEVINFO_DATA>() };
                 if (!SetupDiEnumDeviceInfo(set, i, ref data)) break;
-                var sb = new StringBuilder(512);
-                if (!SetupDiGetDeviceInstanceIdW(set, ref data, sb, sb.Capacity, out _)) continue;
+                var id = new char[512];
+                if (!SetupDiGetDeviceInstanceIdW(set, ref data, id, id.Length, out _)) continue;
                 string? name = Property(set, ref data, SPDRP_FRIENDLYNAME) ?? Property(set, ref data, SPDRP_DEVICEDESC);
-                list.Add((sb.ToString(), name));
+                list.Add((new string(id, 0, Math.Max(0, Array.IndexOf(id, '\0'))), name)); // bis zum Endzeichen
             }
         }
         finally

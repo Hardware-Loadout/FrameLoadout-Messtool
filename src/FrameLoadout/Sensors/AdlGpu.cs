@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -202,12 +203,12 @@ internal sealed unsafe class AdlGpu : IGpuSensor
         {
             if (!QueryPmLog()) return;
             var sb = new StringBuilder();
-            sb.AppendLine($"AMD-Sensoren ({Name}), {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"AMD-Sensoren ({Name}), {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
             sb.AppendLine("Nummer = Wert (nur unterstützte Sensoren)");
             for (int i = 0; i < MaxSensors; i++)
             {
                 double? v = Sensor(i);
-                if (v != null) sb.AppendLine($"{i} = {v}");
+                if (v != null) sb.AppendLine(CultureInfo.InvariantCulture, $"{i} = {v}");
             }
             File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "amd-sensoren.txt"), sb.ToString());
         }

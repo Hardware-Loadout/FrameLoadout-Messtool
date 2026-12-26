@@ -62,7 +62,7 @@ internal sealed class SegmentBar : FrameworkElement
         }
     }
 
-    private static Brush Frozen(Color c)
+    private static SolidColorBrush Frozen(Color c)
     {
         var b = new SolidColorBrush(c);
         b.Freeze();

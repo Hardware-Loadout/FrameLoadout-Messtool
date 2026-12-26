@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using FrameLoadout.Frames;
 using FrameLoadout.Measurement;
+using FrameLoadout.Sensors;
 using Xunit;
 
 namespace FrameLoadout.Tests;
@@ -37,7 +38,7 @@ public partial class AfterburnerTextTests
     [Fact]
     public void Text_ist_Zeichen_fuer_Zeichen_wie_bei_Afterburner()
     {
-        string text = MeasurementController.AfterburnerBlock(Messung(10, 1000));
+        string text = AfterburnerText.Block(Messung(10, 1000));
         string erwartet =
             "27-11-2026, 20:00:10 Spiel.exe benchmark completed, 1000 frames rendered in 10.000 s\r\n" +
             Rand + "Average framerate  :  100.0 FPS\r\n" +
@@ -56,7 +57,7 @@ public partial class AfterburnerTextTests
         r.File.Gpu.PowerMaxW = 250;
         r.File.Gpu.VoltAvgMv = 900;
         r.File.Gpu.VoltMaxMv = 950;
-        string text = MeasurementController.AfterburnerBlock(r);
+        string text = AfterburnerText.Block(r);
         Assert.EndsWith(
             Rand + "0.1% low framerate :  100.0 FPS\r\n" +
             Rand + "GPU power average  :  200.0 W\r\n" +
@@ -69,7 +70,7 @@ public partial class AfterburnerTextTests
     [Fact]
     public void Ohne_Wattwert_gibt_es_keine_Zusatzzeilen()
     {
-        string text = MeasurementController.AfterburnerBlock(Messung(10, 1000));
+        string text = AfterburnerText.Block(Messung(10, 1000));
         Assert.DoesNotContain("GPU power", text);
         Assert.DoesNotContain("FPS per watt", text);
         Assert.DoesNotContain("GPU voltage", text);
@@ -82,7 +83,7 @@ public partial class AfterburnerTextTests
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
-            string text = MeasurementController.AfterburnerBlock(Messung(7.3, 2000));
+            string text = AfterburnerText.Block(Messung(7.3, 2000));
             Assert.DoesNotContain(",", text.Substring(text.IndexOf('\n'))); // nur die Kopfzeile hat ein Komma (nach dem Datum)
             Assert.Contains("Average framerate  :  137.0 FPS", text);       // 1000 / 7,3 = 136,99
         }
@@ -96,7 +97,7 @@ public partial class AfterburnerTextTests
     public void Die_Werte_lassen_sich_wieder_herauslesen()
     {
         Regex kopf = Kopfzeile(), wert = Wertzeile();
-        string[] zeilen = MeasurementController.AfterburnerBlock(Messung(8, 5000)).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        string[] zeilen = AfterburnerText.Block(Messung(8, 5000)).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
 
         var k = kopf.Match(zeilen[0]);
         Assert.True(k.Success);
@@ -113,14 +114,14 @@ public partial class AfterburnerTextTests
     [Fact]
     public void Ohne_Programmname_steht_unbekannt_im_Text()
     {
-        string text = MeasurementController.AfterburnerBlock(Messung(10, 1000, ""));
+        string text = AfterburnerText.Block(Messung(10, 1000, ""));
         Assert.Contains(" unbekannt.exe benchmark completed", text);
     }
 
     [Fact]
     public void Ohne_Bilder_bleibt_der_Text_leer()
     {
-        Assert.Equal("", MeasurementController.AfterburnerBlock(Messung(10, 0)));
+        Assert.Equal("", AfterburnerText.Block(Messung(10, 0)));
     }
 
     [Theory]
@@ -130,6 +131,6 @@ public partial class AfterburnerTextTests
     [InlineData("Unbekannte Karte", "Unbekannte Karte")]
     public void Kurzer_Kartenname_fuer_den_Dateinamen(string lang, string kurz)
     {
-        Assert.Equal(kurz, MeasurementController.ShortGpuName(lang));
+        Assert.Equal(kurz, HardwareInfo.ShortGpuName(lang));
     }
 }

@@ -181,19 +181,6 @@ public partial class SettingsWindow : Window
                 "Choose a fixed position, or click “Move” and drag the overlay with the mouse. While playing, the small lock in the overlay does the same.");
     }
 
-    /// <summary>Einstellungsfenster als PNG speichern (nur zur Kontrolle der Anordnung, Aufruf "--fenstervorschau").</summary>
-    internal static void RenderPreview(string path)
-    {
-        var hw = new Sensors.HardwareInfo
-        {
-            GpuName = "NVIDIA GeForce RTX 3070", GpuVendor = "NVIDIA", GpuBoardPartner = "MSI",
-            GpuPciId = "10DE:2484", GpuSubsystemId = "1462:3903",
-        };
-        var s = new AppSettings();
-        s.KartenNamen["10DE:2484/1462:3903"] = "MSI GeForce RTX™ 3070 GAMING X TRIO";
-        WindowPreview.Save(new SettingsWindow(s, null, hw), path);
-    }
-
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new Microsoft.Win32.OpenFolderDialog { Title = T("Ordner für die Messungen wählen", "Choose the folder for the results") };

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Windows.Input;
 using System.Windows.Interop;
 using FrameLoadout.Native;
@@ -71,7 +72,7 @@ internal readonly record struct HotkeyDef(Key Key, ModifierKeys Modifiers)
         Key.Add => "Num +",
         Key.Decimal => T("Num ,", "Num ."),
         >= Key.NumPad0 and <= Key.NumPad9 => "Num " + (k - Key.NumPad0),
-        >= Key.D0 and <= Key.D9 => (k - Key.D0).ToString(),
+        >= Key.D0 and <= Key.D9 => (k - Key.D0).ToString(CultureInfo.InvariantCulture),
         Key.Scroll => T("Rollen", "Scroll Lock"),
         Key.Pause => "Pause",
         Key.Insert => T("Einfg", "Insert"),

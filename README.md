@@ -172,7 +172,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download). The app itsel
 .\weitergeben.ps1    # builds the self-contained ZIP
 ```
 
-The file format is described in [FORMAT.md](FORMAT.md) (German).
+The file format is described in [FORMAT.md](FORMAT.md) (German). Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Problems and ideas
 

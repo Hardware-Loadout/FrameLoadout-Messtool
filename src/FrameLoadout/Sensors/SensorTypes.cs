@@ -80,4 +80,13 @@ internal sealed class HardwareInfo
         return gpu + " · " + partner;
     }
     public double RamTotalMb;
+
+    /// <summary>Kurzer Kartenname ohne Hersteller, z. B. "RTX 3070".</summary>
+    public static string ShortGpuName(string gpu)
+    {
+        string s = gpu;
+        foreach (string p in new[] { "NVIDIA GeForce ", "NVIDIA ", "AMD Radeon ", "AMD ", "Intel(R) ", "Intel " })
+            if (s.StartsWith(p, StringComparison.OrdinalIgnoreCase)) { s = s[p.Length..]; break; }
+        return s;
+    }
 }

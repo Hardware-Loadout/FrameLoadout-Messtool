@@ -276,6 +276,7 @@ Alte CSV-Dateien neu ausrechnen: `FrameLoadout.exe --auswerten "pfad\datei_frame
 - `weitergeben.ps1` baut eine **eigenständige** .exe (läuft ohne installiertes .NET) und packt sie mit
   `LIESMICH-ZUERST.txt` in `Weitergeben\FrameLoadout-Messtool-<Version>.zip` – zum Verschicken an andere zum Testen.
 - `tests\testen.ps1` lässt die Tests laufen.
+- Mithelfen: Aufbau des Codes und Hausregeln stehen in [CONTRIBUTING.md](CONTRIBUTING.md) (Englisch).
 - Das Programm nutzt keine Fremdpakete. Nur die Tests brauchen xUnit (kommt beim ersten Mal von nuget.org).
 
 ## Lizenz

@@ -8,7 +8,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using FrameLoadout.Frames;
 
-namespace FrameLoadout;
+namespace FrameLoadout.Diagnostics;
 
 /// <summary>
 /// Gegenprobe gegen MSI Afterburner: "FrameLoadout.exe --gegenprobe pfad\Benchmark.hml [Messordner]".
@@ -64,12 +64,12 @@ internal static class CrossCheck
 
                 var ms = new List<double>();
                 foreach (string line in File.ReadLines(f.Csv))
-                    if (line.StartsWith("F,")) ms.Add(double.Parse(line.Split(',')[2], ci));
+                    if (line.StartsWith("F,", StringComparison.Ordinal)) ms.Add(double.Parse(line.Split(',')[2], ci));
                 var s = FrameStatistics.Compute(ms);
                 if (s == null) continue;
                 pairs++;
 
-                sb.AppendLine($"Lauf {a.End:dd.MM.yyyy HH:mm:ss}  {a.Exe}   ({Path.GetFileName(f.Json)})");
+                sb.AppendLine(ci, $"Lauf {a.End:dd.MM.yyyy HH:mm:ss}  {a.Exe}   ({Path.GetFileName(f.Json)})");
                 sb.AppendLine("                   Afterburner   Frame Loadout   Unterschied");
                 sb.AppendLine(string.Format(ci, "  Bilder          {0,12}   {1,13}   {2,11:+0;-0;0}", a.Frames, s.Frames, s.Frames - a.Frames));
                 sb.AppendLine(string.Format(ci, "  Dauer (s)       {0,12:0.000}   {1,13:0.000}   {2,11:+0.000;-0.000;0.000}", a.Seconds, s.TotalMs / 1000, s.TotalMs / 1000 - a.Seconds));
@@ -87,7 +87,7 @@ internal static class CrossCheck
             }
             else
             {
-                sb.AppendLine($"Zusammenfassung über {pairs} gemeinsame Läufe (größter Unterschied je Wert):");
+                sb.AppendLine(ci, $"Zusammenfassung über {pairs} gemeinsame Läufe (größter Unterschied je Wert):");
                 foreach (var k in worst.Keys)
                     sb.AppendLine(string.Format(ci, "  {0,-10} {1,6:0.00} FPS   {2,5:0.00} %", k, worstAbs[k], worst[k]));
                 sb.AppendLine();

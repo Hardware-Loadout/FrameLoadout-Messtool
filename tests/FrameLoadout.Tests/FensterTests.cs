@@ -51,8 +51,8 @@ public sealed class FensterTests : IDisposable
         };
         r.File.Gpu.PowerAvgW = 200;
         r.File.Gpu.VoltAvgMv = 900;
-        r.AfterburnerText = MeasurementController.AfterburnerBlock(r);
-        MeasurementController.WriteText(r);
+        r.AfterburnerText = AfterburnerText.Block(r);
+        TextReport.Write(r);
 
         Assert.Equal(r.AfterburnerText, MeasurementList.ReadResultBlock(r.TxtPath));
         Assert.Contains("GPU voltage average", r.AfterburnerText);

@@ -77,7 +77,7 @@ internal sealed class FrametimeGraph : FrameworkElement
         return true;
     }
 
-    private static Brush MakeFill(Color c)
+    private static LinearGradientBrush MakeFill(Color c)
     {
         var b = new LinearGradientBrush(
             Color.FromArgb(FillAlphaTop, c.R, c.G, c.B), Color.FromArgb(FillAlphaBottom, c.R, c.G, c.B), 90)
@@ -236,7 +236,7 @@ internal sealed class FrametimeGraph : FrameworkElement
         dc.DrawText(_emptyText, new Point((w - _emptyText.Width) / 2, (h - _emptyText.Height) / 2));
     }
 
-    private static Brush Frozen(SolidColorBrush b)
+    private static SolidColorBrush Frozen(SolidColorBrush b)
     {
         b.Freeze();
         return b;

@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading;
 using FrameLoadout.Sensors;
 
-namespace FrameLoadout;
+namespace FrameLoadout.Diagnostics;
 
 /// <summary>
 /// "--sensorvergleich [Sekunden]": liest im Sekundentakt gleichzeitig die Werte von MSI Afterburner
@@ -129,7 +129,7 @@ internal static class SensorCompare
         sb.AppendLine("Durchschnitt (Afterburner / Frame Loadout / Unterschied):");
         for (int k = 0; k < pairs.Length; k++)
         {
-            if (n[k] == 0) { sb.AppendLine($"  {pairs[k].Col}: keine gemeinsamen Werte"); continue; }
+            if (n[k] == 0) { sb.AppendLine(ci, $"  {pairs[k].Col}: keine gemeinsamen Werte"); continue; }
             double a = sumAb[k] / n[k], b = sumOwn[k] / n[k];
             double pct = a != 0 ? (b - a) / a * 100 : 0;
             sb.AppendLine(string.Format(ci, "  {0,-14} {1,9:0.0} / {2,9:0.0}   {3,7:+0.00;-0.00} %", pairs[k].Col, a, b, pct));

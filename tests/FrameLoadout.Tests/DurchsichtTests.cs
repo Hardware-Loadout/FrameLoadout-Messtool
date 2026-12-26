@@ -106,9 +106,9 @@ public class DurchsichtTests
     [Fact]
     public void Hinweis_nur_bei_einem_Bild_ab_einer_Sekunde()
     {
-        Assert.Null(MeasurementController.LongFrameWarning(null));
-        Assert.Null(MeasurementController.LongFrameWarning(999));
-        Assert.Contains("2,5 s", MeasurementController.LongFrameWarning(2500));
+        Assert.Null(MeasurementSummary.LongFrameWarning(null));
+        Assert.Null(MeasurementSummary.LongFrameWarning(999));
+        Assert.Contains("2,5 s", MeasurementSummary.LongFrameWarning(2500));
     }
 
     // ---------- Gegenprobe zählt denselben Datenstrom wie die Anzeige ----------

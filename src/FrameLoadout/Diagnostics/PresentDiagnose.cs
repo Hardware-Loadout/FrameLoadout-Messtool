@@ -5,8 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using FrameLoadout.Frames;
 
-namespace FrameLoadout.Frames;
+namespace FrameLoadout.Diagnostics;
 
 /// <summary>
 /// "--bilddiagnose [Sekunden]": schreibt in bilddiagnose.txt, welche Bild-Meldungen (Present) jedes Programm
@@ -79,7 +80,7 @@ internal static unsafe class PresentDiagnose
         var ci = CultureInfo.InvariantCulture;
         double freq = System.Diagnostics.Stopwatch.Frequency;
         var sb = new StringBuilder();
-        sb.AppendLine($"Bilddiagnose {DateTime.Now:yyyy-MM-dd HH:mm:ss}, {seconds} s, {all.Count} Ereignisse");
+        sb.AppendLine(ci, $"Bilddiagnose {DateTime.Now:yyyy-MM-dd HH:mm:ss}, {seconds} s, {all.Count} Ereignisse");
         sb.AppendLine("DXGI 42 = Present-Start, 43 = Present-Ende, 55/56 = Present (Mehrebenen) Start/Ende; Flag 0x1 = DXGI_PRESENT_TEST (kein Bild)");
         sb.AppendLine("DxgKrnl 184 = Present im Treiberkern, 171/215 = Bild an die Anzeige übergeben");
 
@@ -89,7 +90,7 @@ internal static unsafe class PresentDiagnose
             try { name = System.Diagnostics.Process.GetProcessById(g.Key).ProcessName; }
             catch (ArgumentException) { name = "?"; }
             sb.AppendLine();
-            sb.AppendLine($"=== Prozess {g.Key} ({name}): {g.Count()} Ereignisse ===");
+            sb.AppendLine(ci, $"=== Prozess {g.Key} ({name}): {g.Count()} Ereignisse ===");
             foreach (var c in g.GroupBy(e => (e.Src, e.Id)).OrderBy(c => c.Key.Src).ThenBy(c => c.Key.Id))
                 sb.AppendLine(string.Format(ci, "  {0} {1}: {2} = {3:0.0} pro Sekunde", c.Key.Src, c.Key.Id, c.Count(), c.Count() / (double)seconds));
             sb.AppendLine("  Present-Starts (42/55) nach Thread, SwapChain und Flags:");
@@ -108,7 +109,7 @@ internal static unsafe class PresentDiagnose
                 if (start) { if (depth > 0) nested++; open[e.Tid] = depth + 1; }
                 else open[e.Tid] = Math.Max(0, depth - 1);
             }
-            sb.AppendLine($"  Verschachtelte Present-Starts (gleicher Thread, vorheriges noch offen): {nested}");
+            sb.AppendLine(ci, $"  Verschachtelte Present-Starts (gleicher Thread, vorheriges noch offen): {nested}");
 
             sb.AppendLine("  Ablauf (erste 150 Ereignisse, Zeit in ms ab erstem):");
             long t0 = g.First().Ts;
