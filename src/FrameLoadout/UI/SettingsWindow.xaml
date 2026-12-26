@@ -1,0 +1,125 @@
+<Window x:Class="FrameLoadout.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Frame Loadout – Einstellungen" Icon="/Assets/FrameLoadout.ico" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ThemeMode="Dark">
+    <Window.Resources>
+        <Style x:Key="L" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,6,16,6" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="22,18,22,20">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                <!-- 19 Zeilen (0 bis 18). Kommt unten ein Feld dazu, hier eine Zeile ergänzen – sonst liegen zwei Felder übereinander. -->
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="Taste Overlay" Style="{StaticResource L}" />
+            <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="KeyOverlay" IsReadOnly="True" Margin="0,4"
+                     PreviewKeyDown="KeyBox_PreviewKeyDown" ToolTip="Hier klicken und die gewünschte Taste drücken" />
+
+            <TextBlock Grid.Row="1" Text="Taste Messung" Style="{StaticResource L}" />
+            <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="KeyMeasure" IsReadOnly="True" Margin="0,4"
+                     PreviewKeyDown="KeyBox_PreviewKeyDown" ToolTip="Hier klicken und die gewünschte Taste drücken" />
+
+            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Hint}"
+                       Text="In das Feld klicken und die Taste drücken. Tasten auf dem Ziffernblock (Num) werden von Spielen selten benutzt." />
+
+            <TextBlock Grid.Row="3" Text="Overlay-Platz" Style="{StaticResource L}" />
+            <ComboBox Grid.Row="3" Grid.Column="1" x:Name="Corner" Margin="0,4,8,4">
+                <ComboBoxItem Tag="ObenLinks" Content="Oben links" />
+                <ComboBoxItem Tag="ObenMitte" Content="Oben Mitte" />
+                <ComboBoxItem Tag="ObenRechts" Content="Oben rechts" />
+                <ComboBoxItem Tag="MitteLinks" Content="Mitte links" />
+                <ComboBoxItem Tag="Mitte" Content="Mitte" />
+                <ComboBoxItem Tag="MitteRechts" Content="Mitte rechts" />
+                <ComboBoxItem Tag="UntenLinks" Content="Unten links" />
+                <ComboBoxItem Tag="UntenMitte" Content="Unten Mitte" />
+                <ComboBoxItem Tag="UntenRechts" Content="Unten rechts" />
+                <ComboBoxItem Tag="Frei" Content="Eigener Platz (mit der Maus gesetzt)" />
+            </ComboBox>
+            <Button Grid.Row="3" Grid.Column="2" x:Name="MoveBtn" Content="Verschieben" Click="MoveBtn_Click" Margin="0,4" MinWidth="104"
+                    ToolTip="Danach das Overlay mit gedrückter linker Maustaste an den gewünschten Platz ziehen." />
+
+            <TextBlock Grid.Row="4" Text="Overlay-Bildschirm" Style="{StaticResource L}" />
+            <ComboBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" x:Name="ScreenBox" Margin="0,4"
+                      ToolTip="Auf welchem Bildschirm das Overlay liegt. Auf einem zweiten Bildschirm ist es immer zu sehen und zeigt nebenbei die Auslastung deines PCs." />
+
+            <TextBlock Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" x:Name="MoveHint" Style="{StaticResource Hint}"
+                       Text="Einen festen Platz wählen – oder „Verschieben“ anklicken und das Overlay mit der Maus selbst hinziehen, auch auf einen anderen Bildschirm." />
+
+            <TextBlock Grid.Row="6" Text="Overlay-Größe" Style="{StaticResource L}" />
+            <Slider Grid.Row="6" Grid.Column="1" x:Name="ScaleSlider" Minimum="0.6" Maximum="2" TickFrequency="0.1"
+                    IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,4" />
+            <TextBlock Grid.Row="6" Grid.Column="2" x:Name="ScaleText" Width="50" TextAlignment="Right" VerticalAlignment="Center" HorizontalAlignment="Right" />
+
+            <TextBlock Grid.Row="7" Text="Overlay-Deckkraft" Style="{StaticResource L}" />
+            <Slider Grid.Row="7" Grid.Column="1" x:Name="OpacitySlider" Minimum="0" Maximum="100" TickFrequency="5"
+                    IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="0,4"
+                    ToolTip="100 % = voll deckend. Kleiner = das Spiel scheint durch den Hintergrund des Overlays durch. Die Zahlen bleiben kräftig." />
+            <TextBlock Grid.Row="7" Grid.Column="2" x:Name="OpacityText" Width="50" TextAlignment="Right" VerticalAlignment="Center" HorizontalAlignment="Right" />
+
+            <TextBlock Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Hint}"
+                       Text="100 % = voll deckend, kleiner = der Hintergrund wird durchsichtig, die Zahlen bleiben kräftig. Das Overlay zeigt Platz, Größe und Deckkraft sofort an." />
+
+            <TextBlock Grid.Row="9" Text="Graph-Skala (ms)" Style="{StaticResource L}" />
+            <TextBox Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="2" x:Name="GraphScale" Margin="0,4"
+                     ToolTip="Oberer Rand des Frametime-Graphen. Standard 50 ms wie bei Afterburner. Kleiner = die Linie schlägt stärker aus (5 bis 500)." />
+
+            <TextBlock Grid.Row="10" Text="Abfrage (ms)" Style="{StaticResource L}" />
+            <TextBox Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Interval" Margin="0,4"
+                     ToolTip="Wie oft Temperatur, Watt usw. gelesen werden. Standard 500 ms (100 bis 5000)." />
+
+            <TextBlock Grid.Row="11" Text="Feste Dauer (s)" Style="{StaticResource L}" />
+            <TextBox Grid.Row="11" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Duration" Margin="0,4"
+                     ToolTip="0 = aus. Sonst stoppt die Messung nach so vielen Sekunden von selbst." />
+
+            <TextBlock Grid.Row="12" Text="Messordner" Style="{StaticResource L}" />
+            <TextBox Grid.Row="12" Grid.Column="1" x:Name="Folder" Margin="0,4,8,4" />
+            <Button Grid.Row="12" Grid.Column="2" Content="Ändern …" Click="BrowseFolder_Click" Margin="0,4" HorizontalAlignment="Stretch" />
+
+            <CheckBox Grid.Row="13" Grid.Column="1" Grid.ColumnSpan="2" x:Name="AskAfter" Margin="0,6,0,0"
+                      Content="Nach der Messung Fenster für Angaben (Spiel, Preset …) zeigen" />
+            <CheckBox Grid.Row="14" Grid.Column="1" Grid.ColumnSpan="2" x:Name="OverlayOnStart" Margin="0,4,0,0"
+                      Content="Overlay beim Programmstart einblenden" />
+            <CheckBox Grid.Row="15" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Sounds" Margin="0,4,0,0"
+                      Content="Signaltöne: kurzer Ton bei Start und Stopp der Messung"
+                      ToolTip="Zusätzlich ertönt ein doppelter Ton, wenn ein Spiel im exklusiven Vollbild das Overlay verdeckt. Haken weg = alle Töne aus." />
+
+            <TextBlock Grid.Row="16" Text="Grafikkarte" Style="{StaticResource L}" Margin="0,16,16,6" />
+            <TextBlock Grid.Row="16" Grid.Column="1" Grid.ColumnSpan="2" x:Name="CardDetected" Text="–" TextWrapping="Wrap"
+                       VerticalAlignment="Center" Margin="0,16,0,6" />
+
+            <TextBlock Grid.Row="17" Text="Name der Karte" Style="{StaticResource L}" />
+            <TextBox Grid.Row="17" Grid.Column="1" Grid.ColumnSpan="2" x:Name="CardName" Margin="0,4" MaxLength="100"
+                     ToolTip="Zum Beispiel „MSI GeForce RTX 3070 GAMING X TRIO“. Leer lassen = nur Chip und Hersteller anzeigen." />
+            <TextBlock Grid.Row="18" Grid.Column="1" Grid.ColumnSpan="2" x:Name="CardHint" Style="{StaticResource Hint}" Margin="0,4,0,0"
+                       Text="Windows kennt nur Chip und Hersteller. Den genauen Namen einmal eintragen – er wird für genau diese Karte gemerkt und steht dann im Overlay und in jeder Messung." />
+        </Grid>
+
+        <TextBlock Style="{StaticResource Hint}" Margin="0,14,0,0"
+                   Text="Weitere Einstellungen (Akzentfarbe, Liste der ignorierten Programme) stehen in der Datei einstellungen.json neben der .exe." />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Speichern" IsDefault="True" Click="Save_Click" MinWidth="110" Margin="0,0,8,0" Style="{DynamicResource AccentButtonStyle}" />
+            <Button Content="Abbrechen" IsCancel="True" MinWidth="110" />
+        </StackPanel>
+    </StackPanel>
+</Window>

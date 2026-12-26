@@ -1,0 +1,677 @@
+<Window x:Class="FrameLoadout.UI.AppWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:FrameLoadout.UI"
+        Title="Frame Loadout" Width="1380" Height="880" MinWidth="1100" MinHeight="680"
+        WindowStartupLocation="CenterScreen" ThemeMode="Dark" Background="#0E1014"
+        Icon="/Assets/FrameLoadout.ico">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- Farben -->
+        <SolidColorBrush x:Key="Fenster" Color="#0E1014" />
+        <SolidColorBrush x:Key="Leiste" Color="#0A0C0F" />
+        <SolidColorBrush x:Key="Flaeche" Color="#161920" />
+        <SolidColorBrush x:Key="Kachel" Color="#1B1F27" />
+        <SolidColorBrush x:Key="Rand" Color="#262B34" />
+        <SolidColorBrush x:Key="Orange" Color="#F0962F" />
+        <SolidColorBrush x:Key="Blau" Color="#36C2FF" />
+        <SolidColorBrush x:Key="Text" Color="#E6E8EC" />
+        <SolidColorBrush x:Key="Grau" Color="#8A909A" />
+        <SolidColorBrush x:Key="Gruen" Color="#4CC38A" />
+        <FontFamily x:Key="Symbole">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <FontFamily x:Key="Zahlen">Bahnschrift</FontFamily>
+
+        <Style x:Key="Klein" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{StaticResource Grau}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <!-- Überschrift in Großbuchstaben -->
+        <Style x:Key="Kopf" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Grau}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="KopfSymbol" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Symbole}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{StaticResource Orange}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style x:Key="Feld" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Flaeche}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Rand}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+
+        <!-- Knöpfe der Titelleiste (Minimieren, Maximieren, Schließen) -->
+        <Style x:Key="TitelKnopf" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Foreground" Value="#C9CDD3" />
+            <Setter Property="FontFamily" Value="{StaticResource Symbole}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#1F232B" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SchliessenKnopf" TargetType="Button" BasedOn="{StaticResource TitelKnopf}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#C42B1C" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Kleiner Symbolknopf (Aktualisieren) -->
+        <Style x:Key="SymbolKnopf" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Foreground" Value="#C9CDD3" />
+            <Setter Property="FontFamily" Value="{StaticResource Symbole}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="Transparent" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#1F232B" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Hauptknopf orange -->
+        <Style x:Key="OrangeKnopf" TargetType="Button">
+            <Setter Property="Foreground" Value="#0E1014" />
+            <Setter Property="Background" Value="{StaticResource Orange}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="B" Property="Background" Value="#2A2F38" />
+                                <Setter Property="Foreground" Value="#6B7079" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Umrandeter Knopf (Messordner) -->
+        <Style x:Key="RahmenKnopf" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Orange}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Orange}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="16">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="14,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#2A1E10" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Schlichter Textknopf -->
+        <Style x:Key="TextKnopf" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Grau}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="Transparent" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#1F232B" />
+                                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Seiten in der Symbolleiste links -->
+        <Style x:Key="Seite" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="Seiten" />
+            <Setter Property="Foreground" Value="{StaticResource Grau}" />
+            <Setter Property="Height" Value="62" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Feld" Margin="8,3" CornerRadius="8" Background="Transparent" />
+                            <Border x:Name="Strich" Width="3" HorizontalAlignment="Left" Margin="0,12" CornerRadius="0,2,2,0"
+                                    Background="{StaticResource Orange}" Visibility="Collapsed" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="Symbol" Text="{TemplateBinding Tag}" FontFamily="{StaticResource Symbole}" FontSize="20"
+                                           HorizontalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+                                <ContentPresenter HorizontalAlignment="Center" Margin="0,5,0,0" TextElement.FontSize="10.5" />
+                            </StackPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Feld" Property="Background" Value="#161920" />
+                                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Feld" Property="Background" Value="#1B1F27" />
+                                <Setter TargetName="Strich" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{StaticResource Orange}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Aktionen unten in der Symbolleiste (gleiches Aussehen, ohne Auswahl) -->
+        <Style x:Key="Aktion" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Grau}" />
+            <Setter Property="Height" Value="56" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Feld" Margin="8,3" CornerRadius="8" Background="Transparent" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Symbole}" FontSize="17"
+                                           HorizontalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+                                <ContentPresenter HorizontalAlignment="Center" Margin="0,4,0,0" TextElement.FontSize="10" />
+                            </StackPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Feld" Property="Background" Value="#161920" />
+                                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Kleiner Knopf auf einer Karte (Öffnen, Kopieren) -->
+        <Style x:Key="KartenKnopf" TargetType="Button">
+            <Setter Property="Foreground" Value="#C9CDD3" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinWidth" Value="84" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="#1F232B" BorderBrush="#303641" BorderThickness="1" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Orange}" />
+                                <Setter Property="Foreground" Value="{StaticResource Orange}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Messung als Karte (antippen = Textdatei öffnen) -->
+        <Style x:Key="Karte" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Feld" Background="{StaticResource Flaeche}" BorderBrush="{StaticResource Rand}" BorderThickness="1" CornerRadius="8">
+                            <ContentPresenter Margin="14,10,12,11" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Feld" Property="Background" Value="#1B1F27" />
+                                <Setter TargetName="Feld" Property="BorderBrush" Value="#4A3A26" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Eine Zeile mit Afterburner-Balken -->
+        <Style x:Key="BalkenName" TargetType="TextBlock" BasedOn="{StaticResource Kopf}">
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style x:Key="BalkenWert" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Zahlen}" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Kachel mit einem Messwert -->
+        <Style x:Key="WertKachel" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Kachel}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,10,14,10" />
+            <Setter Property="Margin" Value="5" />
+        </Style>
+        <Style x:Key="KachelWert" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Zahlen}" />
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+        </Style>
+        <Style x:Key="KachelEinheit" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource Grau}" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="5,0,0,5" />
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder" Background="{StaticResource Fenster}" BorderBrush="{StaticResource Rand}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- ===== Titelleiste ===== -->
+            <Grid Grid.Row="0" Background="{StaticResource Leiste}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <Image Source="/Assets/FrameLoadout.ico" Width="18" Height="18" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Text}" VerticalAlignment="Center">
+                        <Run Text="Frame" /><Run Text=" Loadout" Foreground="{StaticResource Orange}" />
+                    </TextBlock>
+                    <Border Width="1" Height="16" Background="{StaticResource Rand}" Margin="16,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True">
+                    <TextBlock x:Name="HardwareText" Style="{StaticResource Klein}" FontSize="12" TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </StackPanel>
+                <!-- Messstatus -->
+                <Border Grid.Column="4" Background="#161920" CornerRadius="12" Padding="10,4" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="MeasureDot" Width="8" Height="8" Fill="#6B7079" VerticalAlignment="Center" Margin="0,0,7,0" />
+                        <TextBlock x:Name="MeasureText" Text="Messung bereit" FontSize="12" Foreground="{StaticResource Text}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="5" Orientation="Horizontal">
+                    <Button Style="{StaticResource TitelKnopf}" Content="&#xE921;" Click="Minimize_Click" ToolTip="Minimieren" />
+                    <Button x:Name="MaxBtn" Style="{StaticResource TitelKnopf}" Content="&#xE922;" Click="Maximize_Click" ToolTip="Maximieren" />
+                    <Button Style="{StaticResource SchliessenKnopf}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Schließen" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Hinweis-Streifen: Windows erlaubt die FPS-Messung noch nicht -->
+            <Border Grid.Row="1" x:Name="Banner" Background="#2A1E10" BorderBrush="#5A3F1C" BorderThickness="0,1,0,1" Padding="16,7" Visibility="Collapsed">
+                <DockPanel>
+                    <Button x:Name="PermissionBtn" DockPanel.Dock="Right" Style="{StaticResource OrangeKnopf}" Height="32" FontSize="13"
+                            Content="Berechtigung einrichten" Click="Permission_Click" />
+                    <TextBlock Text="&#xE946;" DockPanel.Dock="Left" FontFamily="{StaticResource Symbole}" FontSize="14" Foreground="{StaticResource Orange}"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock x:Name="BannerText" Foreground="#FFD9A8" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="84" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- ===== Symbolleiste links ===== -->
+                <Border Grid.Column="0" Background="{StaticResource Leiste}" BorderBrush="{StaticResource Rand}" BorderThickness="0,0,1,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,10">
+                            <Button Style="{StaticResource Aktion}" Tag="&#xE890;" Content="Overlay" Click="Overlay_Click"
+                                    ToolTip="Overlay ein- oder ausblenden" />
+                            <Button Style="{StaticResource Aktion}" Tag="&#xE8A7;" Content="Statusfenster" Click="Status_Click"
+                                    ToolTip="Kleines Frame-Loadout-Fenster mit Grafikkarte, Prozessor und Status" />
+                            <Button Style="{StaticResource Aktion}" Tag="&#xE713;" Content="Einstellungen" Click="Settings_Click"
+                                    ToolTip="Tasten, Overlay, Messordner" />
+                        </StackPanel>
+                        <StackPanel Margin="0,10,0,0">
+                            <RadioButton x:Name="NavMessen" Style="{StaticResource Seite}" Tag="&#xEC4A;" Content="Messen" IsChecked="True"
+                                         Click="Nav_Click" ToolTip="Live-Werte und Messung starten" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- ===== Mitte: Mess-Seite ===== -->
+                <Grid Grid.Column="1">
+                    <!-- Mess-Seite -->
+                    <Grid x:Name="MeasurePage" Margin="18,16,18,18">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" MinHeight="200" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Live-Feld oben (wächst mit dem Fenster, der Graph wird höher) -->
+                        <Border Style="{StaticResource Feld}" Padding="22,16,22,18">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="230" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="220" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse x:Name="LiveDot" Width="8" Height="8" Fill="#6B7079" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock x:Name="LiveText" Style="{StaticResource Kopf}" Text="KEIN SPIEL" TextTrimming="CharacterEllipsis" MaxWidth="210" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                        <TextBlock x:Name="FpsText" Text="–" FontFamily="{StaticResource Zahlen}" FontSize="68" Foreground="{StaticResource Orange}" />
+                                        <TextBlock Text="FPS" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Grau}" VerticalAlignment="Bottom" Margin="8,0,0,17" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="AvgText" Style="{StaticResource Klein}" FontSize="12.5" Text="Starte ein Spiel – die Werte erscheinen hier." />
+                                </StackPanel>
+
+                                <Grid Grid.Column="1" Margin="18,0,24,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" x:Name="FrametimeText" Text="– ms" FontFamily="{StaticResource Zahlen}" FontSize="15"
+                                                   Foreground="{StaticResource Blau}" VerticalAlignment="Center" />
+                                        <TextBlock Style="{StaticResource KopfSymbol}" Text="&#xE9D9;" />
+                                        <TextBlock Style="{StaticResource Kopf}" Text="FRAMETIME" />
+                                    </DockPanel>
+                                    <ui:FrametimeGraph Grid.Row="1" x:Name="LiveGraph" MinHeight="110" Margin="0,10,0,0" />
+                                </Grid>
+
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <Button x:Name="MeasureBtn" Style="{StaticResource OrangeKnopf}" Height="50" Click="Measure_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock x:Name="MeasureBtnIcon" Text="&#xE768;" FontFamily="{StaticResource Symbole}" FontSize="14"
+                                                       VerticalAlignment="Center" Margin="0,0,9,0" />
+                                            <TextBlock x:Name="MeasureBtnText" Text="Messung starten" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock x:Name="MeasureKeyText" Style="{StaticResource Klein}" Text="Taste Num *" HorizontalAlignment="Center" Margin="0,9,0,0" />
+                                    <TextBlock x:Name="MeasureStateText" FontSize="12.5" Foreground="{StaticResource Gruen}" HorizontalAlignment="Center"
+                                               Margin="0,3,0,0" Text="bereit" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Unten: Grafikkarte und Messwerte -->
+                        <Grid Grid.Row="1" Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Style="{StaticResource Feld}" Padding="22,16,22,16">
+                                <DockPanel>
+                                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                        <TextBlock Style="{StaticResource KopfSymbol}" Text="&#xE7F4;" />
+                                        <TextBlock Style="{StaticResource Kopf}" Text="GRAFIKKARTE" />
+                                        <TextBlock x:Name="GpuNameText" Style="{StaticResource Klein}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                    </DockPanel>
+                                    <StackPanel>
+                                        <StackPanel.Resources>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Margin" Value="0,7" />
+                                            </Style>
+                                        </StackPanel.Resources>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="*" /><ColumnDefinition Width="104" /></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource BalkenName}" Text="GPU-TAKT" />
+                                            <ui:SegmentBar Grid.Column="1" x:Name="BarCore" Height="14" Maximum="3000" />
+                                            <TextBlock Grid.Column="2" x:Name="ValCore" Style="{StaticResource BalkenWert}" Text="–" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="*" /><ColumnDefinition Width="104" /></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource BalkenName}" Text="SPEICHER" />
+                                            <ui:SegmentBar Grid.Column="1" x:Name="BarMem" Height="14" Maximum="12000" />
+                                            <TextBlock Grid.Column="2" x:Name="ValMem" Style="{StaticResource BalkenWert}" Text="–" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="*" /><ColumnDefinition Width="104" /></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource BalkenName}" Text="SPANNUNG" />
+                                            <ui:SegmentBar Grid.Column="1" x:Name="BarVolt" Height="14" Maximum="1200" HotFrom="1050" />
+                                            <TextBlock Grid.Column="2" x:Name="ValVolt" Style="{StaticResource BalkenWert}" Text="–" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="*" /><ColumnDefinition Width="104" /></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource BalkenName}" Text="TEMPERATUR" />
+                                            <ui:SegmentBar Grid.Column="1" x:Name="BarTemp" Height="14" Maximum="100" HotFrom="80" />
+                                            <TextBlock Grid.Column="2" x:Name="ValTemp" Style="{StaticResource BalkenWert}" Text="–" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="*" /><ColumnDefinition Width="104" /></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource BalkenName}" Text="LEISTUNG" />
+                                            <ui:SegmentBar Grid.Column="1" x:Name="BarPower" Height="14" Maximum="450" HotFrom="350" />
+                                            <TextBlock Grid.Column="2" x:Name="ValPower" Style="{StaticResource BalkenWert}" Text="–" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="*" /><ColumnDefinition Width="104" /></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource BalkenName}" Text="AUSLASTUNG" />
+                                            <ui:SegmentBar Grid.Column="1" x:Name="BarLoad" Height="14" Maximum="100" />
+                                            <TextBlock Grid.Column="2" x:Name="ValLoad" Style="{StaticResource BalkenWert}" Text="–" />
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="92" /><ColumnDefinition Width="*" /><ColumnDefinition Width="104" /></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource BalkenName}" Text="VRAM" />
+                                            <ui:SegmentBar Grid.Column="1" x:Name="BarVram" Height="14" Maximum="8192" />
+                                            <TextBlock Grid.Column="2" x:Name="ValVram" Style="{StaticResource BalkenWert}" Text="–" />
+                                        </Grid>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{StaticResource Feld}" Padding="17,16,17,12">
+                                <DockPanel>
+                                    <DockPanel DockPanel.Dock="Top" Margin="5,0,5,7">
+                                        <TextBlock Style="{StaticResource KopfSymbol}" Text="&#xE9D2;" />
+                                        <TextBlock Style="{StaticResource Kopf}" Text="MESSWERTE" />
+                                        <TextBlock x:Name="LowsNoteText" Style="{StaticResource Klein}" TextWrapping="NoWrap" HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center" Text="letzte 10 Sekunden" />
+                                    </DockPanel>
+                                    <UniformGrid Columns="2" Rows="3" VerticalAlignment="Top">
+                                        <Border Style="{StaticResource WertKachel}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource BalkenName}" Text="Ø FPS" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock x:Name="TileAvg" Style="{StaticResource KachelWert}" Text="–" />
+                                                    <TextBlock Style="{StaticResource KachelEinheit}" Text="FPS" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource WertKachel}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource BalkenName}" Text="FPS / WATT" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock x:Name="TileFpw" Style="{StaticResource KachelWert}" Foreground="{StaticResource Blau}" Text="–" />
+                                                    <TextBlock Style="{StaticResource KachelEinheit}" Text="FPS/W" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource WertKachel}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource BalkenName}" Text="1 % LOW" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock x:Name="TileLow1" Style="{StaticResource KachelWert}" Text="–" />
+                                                    <TextBlock Style="{StaticResource KachelEinheit}" Text="FPS" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource WertKachel}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource BalkenName}" Text="0,1 % LOW" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock x:Name="TileLow01" Style="{StaticResource KachelWert}" Text="–" />
+                                                    <TextBlock Style="{StaticResource KachelEinheit}" Text="FPS" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource WertKachel}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource BalkenName}" Text="CPU LEISTUNG" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock x:Name="TileCpuW" Style="{StaticResource KachelWert}" Text="–" />
+                                                    <TextBlock Style="{StaticResource KachelEinheit}" Text="W" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource WertKachel}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource BalkenName}" Text="CPU AUSLASTUNG" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock x:Name="TileCpuLoad" Style="{StaticResource KachelWert}" Text="–" />
+                                                    <TextBlock Style="{StaticResource KachelEinheit}" Text="%" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+
+                </Grid>
+
+                <!-- ===== Rechts: letzte Messungen ===== -->
+                <Border Grid.Column="2" x:Name="SidePanel" Width="310" Background="{StaticResource Leiste}" BorderBrush="{StaticResource Rand}" BorderThickness="1,0,0,0">
+                    <DockPanel Margin="14,14,14,14">
+                        <DockPanel DockPanel.Dock="Top" Margin="2,0,0,0">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SymbolKnopf}" Content="&#xE72C;" Click="RefreshList_Click" ToolTip="Liste neu lesen" />
+                            <TextBlock Style="{StaticResource KopfSymbol}" Text="&#xE81C;" />
+                            <TextBlock Style="{StaticResource Kopf}" Text="MESSUNGEN" />
+                        </DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Klein}" Margin="2,6,0,12"
+                                   Text="Deine letzten Messungen, die neueste zuerst." />
+
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                            <TextBlock x:Name="WarnText" Foreground="#FFB454" TextWrapping="Wrap" Margin="2,0,0,10" FontSize="12" Visibility="Collapsed" />
+                            <Button Style="{StaticResource RahmenKnopf}" Click="Folder_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE838;" FontFamily="{StaticResource Symbole}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Text="Messordner" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                        </StackPanel>
+
+                        <Grid>
+                            <ListBox x:Name="MeasureList" Background="Transparent" BorderThickness="0" Padding="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Margin" Value="0,0,0,8" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <ContentPresenter />
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource Karte}" Tag="{Binding}" Click="Card_Click">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" Foreground="#E6E8EC" FontSize="13.5" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding When}" FontSize="11.5" Foreground="#8A909A" Margin="0,1,0,0" />
+                                                <TextBlock Text="{Binding Stats}" FontSize="12.5" Foreground="#C9CDD3" FontFamily="Bahnschrift" Margin="0,6,0,0"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Sub}" FontSize="11" Foreground="#6E747E" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                    <Button Style="{StaticResource KartenKnopf}" Tag="{Binding}" Content="Öffnen" Click="Card_Click"
+                                                            ToolTip="Textdatei mit allen Werten öffnen" />
+                                                    <Button Style="{StaticResource KartenKnopf}" Tag="{Binding}" Content="Kopieren" Click="Copy_Click" Margin="8,0,0,0"
+                                                            IsEnabled="{Binding CanCopy, Mode=OneWay}" ToolTip="Werte in die Zwischenablage kopieren (Afterburner-Textformat)" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock x:Name="EmptyText" Style="{StaticResource Klein}" Visibility="Collapsed" Margin="2,4,0,0"
+                                       Text="Noch keine Messungen im Messordner. Messung mit der Messtaste starten und stoppen." />
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

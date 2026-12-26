@@ -1,0 +1,47 @@
+FRAME LOADOUT – SO GEHT'S            (English below)
+=====================================================
+
+1. STARTEN
+   - ZIP entpacken, z. B. nach C:\FrameLoadout (nicht direkt aus dem ZIP starten).
+   - FrameLoadout.exe doppelklicken. .NET muss nicht installiert sein.
+   - Windows zeigt evtl. "Der Computer wurde durch Windows geschützt", weil das Programm nicht signiert ist:
+     "Weitere Informationen" -> "Trotzdem ausführen".
+
+2. EINMAL DIE BERECHTIGUNG EINRICHTEN
+   Windows erlaubt die FPS-Messung nur Administratoren und der Gruppe "Leistungsprotokollbenutzer".
+   - Oben im Fenster auf "Berechtigung einrichten" klicken und die Windows-Frage mit "Ja" bestätigen.
+   - Danach kann Frame Loadout sofort als Administrator neu starten. Nach dem nächsten Ab- und Anmelden
+     reicht wieder ein normaler Doppelklick.
+
+3. MESSEN
+   - Num /  = Overlay ein/aus          Num *  = Messung starten / stoppen   (änderbar)
+   - Spiel am besten im Modus "Randlos", dann ist das Overlay sichtbar. Gemessen wird in jedem Modus.
+
+4. ERGEBNISSE
+   Im Ordner "Messungen" neben der .exe: .txt (gut lesbar), .json (Zusammenfassung), _frames.csv (jedes Bild).
+
+5. PROBLEME
+   frameloadout-log.txt neben der .exe enthält ein Protokoll. Bitte bei einer Fehlermeldung mitschicken.
+
+
+FRAME LOADOUT – QUICK START
+=====================================================
+
+1. START
+   - Unpack the ZIP, for example to C:\FrameLoadout. Do not start it from inside the ZIP.
+   - Run FrameLoadout.exe. .NET does not have to be installed. The user interface is German.
+   - If Windows shows "Windows protected your PC" (the program is not signed): "More info" -> "Run anyway".
+
+2. SET UP THE PERMISSION ONCE
+   Windows allows FPS measuring only for administrators and the group "Performance Log Users".
+   - Click "Berechtigung einrichten" at the top of the window and confirm the Windows prompt.
+   - Sign out and in again. Until then Frame Loadout can restart itself as administrator.
+
+3. MEASURE
+   - Num /  = overlay on/off           Num *  = start / stop a measurement   (can be changed)
+   - Borderless mode is best for the overlay. Measuring works in every mode.
+
+4. RESULTS
+   In the folder "Messungen" next to the .exe: .txt (readable), .json (summary), _frames.csv (every frame).
+
+Source code: https://github.com/SanSpaha/FrameLoadout-Messtool   License: GPL-3.0

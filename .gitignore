@@ -1,0 +1,17 @@
+# Zwischenstände vom Bauen
+bin/
+obj/
+
+# Fertiges Programm samt Einstellungen, Protokoll und eigenen Messungen (entsteht mit build.ps1)
+Programm/
+
+# ZIP zum Weitergeben (entsteht mit weitergeben.ps1)
+Weitergeben/
+
+# Ergebnisse der Testläufe
+TestResults/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user

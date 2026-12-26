@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Frame Loadout – FPS- und Watt-Messwerkzeug.
+    Nutzt nur .NET 10 + Windows-Bordmittel
+    (ETW für Frames, nvml.dll / atiadlxx.dll aus dem Grafiktreiber für GPU-Werte). Keine Fremdpakete.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>FrameLoadout</AssemblyName>
+    <RootNamespace>FrameLoadout</RootNamespace>
+    <Version>0.8.3</Version>
+    <Product>Frame Loadout</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Programmsymbol, erzeugt mit logo\symbol-erzeugen.ps1 -->
+    <ApplicationIcon>Assets\FrameLoadout.ico</ApplicationIcon>
+    <!-- WPF-Fluent-Theme (dunkel) ist in .NET 10 noch als "experimentell" markiert -->
+    <!-- WFO0003: DPI wird bewusst im Manifest gesetzt (WPF-Programm). CS0649: CPU-Temp/-Watt bleiben ohne Treiber leer. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003;CS0649</NoWarn>
+
+    <!-- Eine einzelne .exe. Nutzt das bereits installierte .NET 10 Desktop Runtime. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- Keine Hilfetexte (.xml) der Pakete neben die .exe legen -->
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+
+    <!-- Sparsam mit Arbeitsspeicher (ab 0.8.2): kein zusätzlicher Hintergrund-Aufräumfaden,
+         Speicher wird lieber zusammengeschoben und an Windows zurückgegeben. Die Messung ist davon nicht betroffen. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\FrameLoadout.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Das Test-Projekt (tests\FrameLoadout.Tests) darf die internen Rechenklassen aufrufen -->
+    <InternalsVisibleTo Include="FrameLoadout.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+</Project>
