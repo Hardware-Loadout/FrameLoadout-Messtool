@@ -29,9 +29,43 @@ internal static class ResultFiles
         return s.Trim('-');
     }
 
-    public static void Write(MeasurementResult r, AppSettings settings)
+    public static void Write(MeasurementResult r, AppSettings settings) =>
+        Write(r, settings.MeasurementFolderFull, AppSettings.FallbackFolder);
+
+    /// <summary>Speichert im Messordner. Geht das nicht, im Ersatzordner – die Messung soll nicht verloren gehen.</summary>
+    internal static void Write(MeasurementResult r, string folder, string fallback)
     {
-        string folder = settings.MeasurementFolderFull;
+        try
+        {
+            WriteTo(folder, r);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            Log.Error("Im Messordner speichern nicht möglich, nutze " + fallback, ex);
+            foreach (string half in new[] { r.JsonPath, r.CsvPath, r.TxtPath }) TryDelete(half);
+            // Ohne vollen Pfad: Er enthält den Windows-Benutzernamen, und Ergebnisse werden oft geteilt.
+            r.File.Warnings = [.. r.File.Warnings, Lang.T(
+                @"Im Messordner ließ sich nicht speichern. Die Messung liegt in Dokumente\Frame Loadout\Messungen.",
+                @"Saving to the results folder failed. The measurement is in Documents\Frame Loadout\Messungen.")];
+            WriteTo(fallback, r);
+        }
+    }
+
+    /// <summary>Reste eines abgebrochenen Speicherns entfernen, damit die Messung nicht doppelt in der Liste steht.</summary>
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Info("Unvollständige Datei bleibt liegen: " + ex.Message);
+        }
+    }
+
+    private static void WriteTo(string folder, MeasurementResult r)
+    {
         Directory.CreateDirectory(folder);
         string game = string.IsNullOrEmpty(r.ProcessName) ? "unbekannt" : Path.GetFileNameWithoutExtension(r.ProcessName);
         string baseName = $"{r.Start:yyyy-MM-dd_HH-mm-ss}_{SafeName(HardwareInfo.ShortGpuName(r.File.Hardware.Gpu))}_{SafeName(game)}";

@@ -12,6 +12,8 @@ internal sealed class MeasurementResult
     public long StartTs;
     public long EndTs;
     public double DurationS;
+    /// <summary>Zeit vor dem ersten und nach dem letzten Bild, die bei den Sensorwerten nicht mitzählt (0 = Spiel lief durch).</summary>
+    public double IdleSeconds;
     public int Pid;
     public string ProcessName = "";
     public string? ProductName;

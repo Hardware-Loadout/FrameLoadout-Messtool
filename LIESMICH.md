@@ -132,7 +132,8 @@ Das Overlay ist ein eigenes Fenster, das über dem Spiel liegt. Darum gilt:
 
 ## Wo liegen die Dateien?
 
-Im Ordner `Messungen\` neben der .exe (in den Einstellungen änderbar). Pro Messung:
+Im Ordner `Messungen\` neben der .exe (in den Einstellungen änderbar). Lässt sich dort nicht speichern, landet die Messung
+in `Dokumente\Frame Loadout\Messungen` und steht trotzdem in der Liste. Pro Messung:
 
 - `JJJJ-MM-TT_HH-MM-SS_<Karte>_<Spiel>.txt`: **alle Werte gut lesbar** (FPS, Lows, Watt, Temperatur, Takt, deine Angaben)
   und unten der Block im Afterburner-Format. Einfach per Doppelklick öffnen. (ab 0.6.0)

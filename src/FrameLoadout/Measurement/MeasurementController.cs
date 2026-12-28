@@ -83,6 +83,29 @@ internal sealed class MeasurementController
         lock (_trace) _trace.Add(s);
     }
 
+    /// <summary>Kürzere Lücken am Anfang und Ende einer Messung sind normal und ändern nichts.</summary>
+    private const double MinIdleSeconds = 1;
+
+    /// <summary>
+    /// Sensorwerte der Messung übernehmen. Wurde vor dem Spiel gestartet oder erst nach dem Spiel gestoppt, zählt die
+    /// Zeit ohne Bilder nicht mit: Sonst wären Watt und Takt vom Desktop dabei, und FPS pro Watt sähe zu gut aus.
+    /// </summary>
+    internal static void TakeSensors(MeasurementResult r, RecordingBuffer rec, List<SensorSample> trace)
+    {
+        long from = rec.StartTs, to = rec.EndTs;
+        if (rec.Frames.Count > 0)
+        {
+            long minIdle = (long)(MinIdleSeconds * Stopwatch.Frequency);
+            var first = rec.Frames[0];
+            long gameStart = first.Ts - (long)(first.Ms * Stopwatch.Frequency / 1000);
+            long gameEnd = rec.Frames[^1].Ts;
+            if (gameStart - from >= minIdle) from = gameStart;
+            if (to - gameEnd >= minIdle) to = gameEnd;
+        }
+        r.IdleSeconds = (from - rec.StartTs + rec.EndTs - to) / (double)Stopwatch.Frequency;
+        r.Sensors = trace.Where(x => x.Ts >= from && x.Ts <= to).ToList();
+    }
+
     /// <summary>Stoppt die Messung. Wartet kurz, weil Windows die letzten Bilder leicht verzögert meldet.</summary>
     public async Task<MeasurementResult?> StopAsync(HardwareInfo hw, AppSettings settings)
     {
@@ -119,8 +142,7 @@ internal sealed class MeasurementController
             };
             r.Check = CountCheck.Evaluate(rec.Source, rec.Frames.Count, rec.CountBySource);
             Log.Info($"Gegenprobe Grafiktreiber: {CountCheck.Describe(r.Check)} | Meldungen je Quelle {string.Join("/", rec.CountBySource)}");
-            lock (_trace)
-                r.Sensors = _trace.Where(x => x.Ts >= rec.StartTs && x.Ts <= rec.EndTs).ToList();
+            lock (_trace) TakeSensors(r, rec, _trace);
 
             r.File = MeasurementSummary.Build(r, hw, settings);
             ResultFiles.Write(r, settings);

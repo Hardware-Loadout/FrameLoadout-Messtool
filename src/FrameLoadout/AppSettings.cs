@@ -158,6 +158,11 @@ public sealed class AppSettings
     public string MeasurementFolderFull =>
         Path.IsPathRooted(Messordner) ? Messordner : Path.Combine(AppContext.BaseDirectory, Messordner);
 
+    /// <summary>Ersatz, wenn sich im Messordner nicht speichern lässt (z. B. Programm unter C:\Program Files, Laufwerk fehlt).</summary>
+    [JsonIgnore]
+    public static string FallbackFolder =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Frame Loadout", "Messungen");
+
     private static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,

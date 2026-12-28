@@ -10,13 +10,25 @@ namespace FrameLoadout.Measurement;
 /// <summary>Eine Messung in der Liste (aus der JSON-Datei gelesen).</summary>
 internal sealed record MeasurementEntry(
     string File, DateTime? Start, string Gpu, string Game, double? AvgFps, double? Low1, double? PowerW, string? State,
-    string? GpuVendor = null, string? BoardPartner = null);
+    string? GpuVendor = null, string? BoardPartner = null)
+{
+    /// <summary>Voller Pfad der JSON-Datei.</summary>
+    public string FullPath { get; init; } = "";
+}
 
 /// <summary>Liest die Messungen im Messordner für die Liste im Hauptfenster. Nur lesen.</summary>
 internal static class MeasurementList
 {
     /// <summary>Größer ist keine Frame-Loadout-Zusammenfassung (die sind 2–3 KB groß).</summary>
     public const long MaxFileBytes = 1_000_000;
+
+    /// <summary>Messungen aus mehreren Ordnern (Messordner und Ersatzordner), die neuesten zuerst.</summary>
+    public static List<MeasurementEntry> Read(string[] folders, int max = 30) =>
+        folders.Distinct(StringComparer.OrdinalIgnoreCase)
+            .SelectMany(f => Read(f, max))
+            .OrderByDescending(e => e.File, StringComparer.OrdinalIgnoreCase)
+            .Take(max)
+            .ToList();
 
     /// <summary>Die neuesten Messungen zuerst (der Dateiname beginnt mit Datum und Uhrzeit).</summary>
     public static List<MeasurementEntry> Read(string folder, int max = 30)
@@ -101,7 +113,7 @@ internal static class MeasurementList
             var disp = Obj(Obj(r, "fps"), "displayed");
             return new MeasurementEntry(info.Name, start, gpu, game, Num(disp, "avg"), Num(disp, "low1"),
                 Num(Obj(r, "gpu"), "powerAvgW"), Text(Obj(r, "userInfo"), "state"),
-                Text(Obj(r, "hardware"), "gpuVendor"), Text(Obj(r, "hardware"), "gpuBoardPartner"));
+                Text(Obj(r, "hardware"), "gpuVendor"), Text(Obj(r, "hardware"), "gpuBoardPartner")) { FullPath = path };
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {

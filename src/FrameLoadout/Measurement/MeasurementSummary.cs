@@ -100,6 +100,12 @@ internal static class MeasurementSummary
         if (s.Count == 0) warn.Add(T("Keine Sensorwerte erfasst.", "No sensor values recorded."));
         if (CountCheck.Warning(r.Check) is { } countWarn) warn.Add(countWarn);
         if (LongFrameWarning(st?.MaxMs) is { } longWarn) warn.Add(longWarn);
+        if (r.IdleSeconds > 0)
+        {
+            string sec = r.IdleSeconds.ToString("0.0", Culture);
+            warn.Add(T($"In {sec} s der Messung kamen keine Bilder vom Spiel (zu früh gestartet oder zu spät gestoppt). Watt, Takt und Temperatur zählen nur aus der Zeit mit Spiel.",
+                $"No frames came from the game for {sec} s of the measurement (started too early or stopped too late). Power, clocks and temperature only count while the game was running."));
+        }
         f.Warnings = warn.ToArray();
         return f;
     }

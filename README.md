@@ -135,7 +135,7 @@ Settings, log and measurements stay next to the `.exe`. Nothing is sent anywhere
 | Graph scale (ms) | top of the frametime graph |
 | Sensor interval (ms) | how often sensors are read |
 | Fixed duration (s) | stop automatically after this time, 0 = off |
-| Results folder | where the files go (`Messungen` by default) |
+| Results folder | where the files go (`Messungen` by default). If it is not writable: `Documents\Frame Loadout\Messungen` |
 | After a measurement … | ask for game, preset etc. |
 | Show the overlay … | show the overlay at start |
 | Sounds | short beep at start and stop |

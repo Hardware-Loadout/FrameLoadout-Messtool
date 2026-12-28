@@ -281,7 +281,7 @@ public partial class AppWindow : Window
     /// <summary>Liste der letzten Messungen neu lesen.</summary>
     internal void RefreshList()
     {
-        if (_app != null) FillList(MeasurementList.Read(_app.Settings.MeasurementFolderFull));
+        if (_app != null) FillList(MeasurementList.Read([_app.Settings.MeasurementFolderFull, AppSettings.FallbackFolder]));
     }
 
     private void FillList(IEnumerable<MeasurementEntry> entries)
@@ -296,7 +296,7 @@ public partial class AppWindow : Window
     {
         e.Handled = true; // sonst öffnet die Karte darunter zusätzlich die Datei
         if (_app == null || sender is not Button { Tag: MeasurementListItem item } button) return;
-        string txt = Path.ChangeExtension(Path.Combine(_app.Settings.MeasurementFolderFull, item.Entry.File), ".txt");
+        string txt = Path.ChangeExtension(item.Entry.FullPath, ".txt");
         string? block = MeasurementList.ReadResultBlock(txt);
         button.Content = block == null ? T("Keine Werte", "No values") : await TryCopyAsync(block) ? T("Kopiert ✓", "Copied ✓") : T("Nochmal versuchen", "Try again");
         await System.Threading.Tasks.Task.Delay(1500);
@@ -327,7 +327,7 @@ public partial class AppWindow : Window
     {
         e.Handled = true; // der Knopf „Öffnen“ liegt auf der Karte: nur einmal öffnen
         if (_app == null || (sender as FrameworkElement)?.Tag is not MeasurementListItem item) return;
-        string json = Path.Combine(_app.Settings.MeasurementFolderFull, item.Entry.File);
+        string json = item.Entry.FullPath;
         string txt = Path.ChangeExtension(json, ".txt");
         try
         {

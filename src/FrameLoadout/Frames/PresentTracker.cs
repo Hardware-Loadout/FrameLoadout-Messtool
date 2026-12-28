@@ -101,6 +101,8 @@ internal sealed class FrameStream
     public int Pid { get; }
     public FrameSource Source { get; }
     public ulong Ctx { get; }
+    /// <summary>Allererstes Bild. Es steht nicht im Ringspeicher, weil es noch keine Dauer hat.</summary>
+    public long FirstTs;
     public long LastTs;
     /// <summary>Gezählte Bilder dieses Datenstroms seit Beginn (für die Gegenprobe).</summary>
     public long Count;
@@ -253,7 +255,8 @@ internal sealed class PresentTracker
             if (!_streams.TryGetValue(key, out var st))
                 _streams[key] = st = new FrameStream(pid, src, ctx);
 
-            if (st.LastTs != 0 && ts > st.LastTs)
+            if (st.LastTs == 0) st.FirstTs = ts;
+            else if (ts > st.LastTs)
             {
                 double ms = (ts - st.LastTs) * 1000.0 / _freq;
                 st.Ring.Add(ts, ms);
@@ -298,7 +301,11 @@ internal sealed class PresentTracker
             // Hängt das Spiel während einer Messung länger als 1,5 s, liefert es kurz gar keine Bilder. Der Datenstrom
             // bleibt trotzdem gewählt – sonst fehlte genau das lange Bild danach und die Messung sähe zu gut aus.
             bool keep = best == null && _rec is { Pid: not 0 } && _primary?.Pid == _rec.Pid;
-            if (!keep) _primary = best;
+            if (!keep)
+            {
+                if (best != null && !ReferenceEquals(best, _primary)) AddMissedFrames(best);
+                _primary = best;
+            }
             UpdateCheck(now);
 
             if (now - _lastCleanup > _freq * 10)
@@ -319,6 +326,29 @@ internal sealed class PresentTracker
                 }
                 foreach (int p in deadPids) _pids.Remove(p);
             }
+        }
+    }
+
+    /// <summary>
+    /// Baut das Spiel seine Bildausgabe während der Messung neu auf (z. B. andere Auflösung), kommen die Bilder aus
+    /// einem neuen Datenstrom. Bis zum Umschalten sind schon Bilder vergangen: Sie werden hier nachgetragen, jedes mit
+    /// dem Abstand zum vorigen. So bleibt die Messung lückenlos, und ein Hänger beim Wechsel ist enthalten.
+    /// </summary>
+    private void AddMissedFrames(FrameStream next)
+    {
+        if (_rec is not { Frames.Count: > 0 } rec || rec.Pid != next.Pid) return;
+        long last = rec.Frames[^1].Ts;
+        _tmp.Clear();
+        next.Ring.CopySince(last + 1, _tmp);
+        Add(next.FirstTs);
+        foreach (var frame in _tmp) Add(frame.Ts);
+
+        void Add(long ts)
+        {
+            if (ts <= last || (rec.EndTs != 0 && ts > rec.EndTs)) return;
+            rec.Frames.Add(new FrameSample(ts, (ts - last) * 1000.0 / _freq));
+            rec.Source = next.Source;
+            last = ts;
         }
     }
 

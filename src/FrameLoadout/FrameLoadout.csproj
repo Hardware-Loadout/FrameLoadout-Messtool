@@ -17,7 +17,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>FrameLoadout</AssemblyName>
     <RootNamespace>FrameLoadout</RootNamespace>
-    <Version>0.9.0</Version>
+    <Version>0.9.1</Version>
     <Product>Frame Loadout</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Programmsymbol, erzeugt mit logo\symbol-erzeugen.ps1 -->

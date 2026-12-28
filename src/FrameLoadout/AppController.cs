@@ -446,7 +446,15 @@ internal sealed class AppController : IDisposable
         try
         {
             string folder = Settings.MeasurementFolderFull;
-            Directory.CreateDirectory(folder);
+            try
+            {
+                Directory.CreateDirectory(folder);
+            }
+            catch (Exception ex) when (Directory.Exists(AppSettings.FallbackFolder))
+            {
+                Log.Info("Messordner nicht erreichbar, öffne den Ersatzordner: " + ex.Message);
+                folder = AppSettings.FallbackFolder;
+            }
             // Voller Pfad zum Windows-Explorer, damit kein gleichnamiges fremdes Programm gestartet werden kann.
             string explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
             Process.Start(new ProcessStartInfo(explorer, $"\"{folder}\"") { UseShellExecute = true });
