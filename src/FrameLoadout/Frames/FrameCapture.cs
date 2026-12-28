@@ -49,7 +49,8 @@ internal sealed unsafe class FrameCapture : IDisposable
         new EtwSession.Provider("DxgKrnl", DxgKrnlProvider, 0x1 | 0x8000000, new ushort[] { 184, 171, 215 }),
     });
 
-    private void OnEvent(IntPtr record)
+    /// <summary>Eine Meldung von Windows auswerten (für Tests auch direkt aufrufbar).</summary>
+    internal void OnEvent(IntPtr record)
     {
         // EVENT_RECORD / EVENT_HEADER (64 Bit):
         //  +4 Flags, +12 ProcessId, +16 TimeStamp, +24 ProviderId, +40 EventDescriptor.Id,
