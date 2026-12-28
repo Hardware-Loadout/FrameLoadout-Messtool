@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using FrameLoadout.Frames;
 using FrameLoadout.Measurement;
 using FrameLoadout.Sensors;
@@ -127,7 +129,7 @@ public sealed class SonderfaelleTests : IDisposable
 
     // ---------- Messordner nicht beschreibbar ----------
 
-    private MeasurementResult Save(string folder, string fallback)
+    private static MeasurementResult Save(string folder, string fallback)
     {
         var settings = new AppSettings { Messordner = folder };
         var r = new MeasurementResult { Start = new DateTime(2026, 12, 28, 12, 0, 0), DurationS = 1, ProcessName = "spiel.exe" };
@@ -176,6 +178,39 @@ public sealed class SonderfaelleTests : IDisposable
         Assert.DoesNotContain(r.File.Warnings, w => w.Contains(@"Frame Loadout\Messungen"));
         Assert.False(Directory.Exists(fallback));
         Assert.Single(MeasurementList.Read([normal, fallback]));
-        Assert.Single(MeasurementList.Read([normal, normal])); // derselbe Ordner zweimal: nicht doppelt
+        // derselbe Ordner in verschiedenen Schreibweisen: nicht doppelt
+        Assert.Single(MeasurementList.Read([normal, normal + @"\", normal.Replace('\\', '/')]));
+    }
+
+    [Fact]
+    public void Ordner_Knopf_oeffnet_den_Ersatzordner_wenn_der_Messordner_schreibgeschuetzt_ist()
+    {
+        string normal = Path.Combine(_folder, "normal"), fallback = Path.Combine(_folder, "ersatz");
+        var info = Directory.CreateDirectory(normal);
+        var acl = info.GetAccessControl();
+        var deny = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.CreateFiles, AccessControlType.Deny);
+        acl.AddAccessRule(deny);
+        info.SetAccessControl(acl);
+        try
+        {
+            Assert.Equal(normal, ResultFiles.FolderToOpen(normal, fallback)); // es gibt noch keinen Ersatzordner
+            var r = Save(normal, fallback);
+            Assert.StartsWith(fallback, r.JsonPath);
+            Assert.Equal(fallback, ResultFiles.FolderToOpen(normal, fallback));
+        }
+        finally
+        {
+            acl.RemoveAccessRule(deny);
+            info.SetAccessControl(acl);
+        }
+    }
+
+    [Fact]
+    public void Ordner_Knopf_oeffnet_einen_neuen_leeren_Messordner()
+    {
+        string neu = Path.Combine(_folder, "neu"), fallback = Path.Combine(_folder, "ersatz");
+        Save(fallback, fallback); // ältere Messung im Ersatzordner
+        Assert.Equal(neu, ResultFiles.FolderToOpen(neu, fallback));
+        Assert.Empty(Directory.GetFileSystemEntries(neu)); // angelegt, und von der Schreibprobe bleibt nichts übrig
     }
 }

@@ -24,7 +24,8 @@ internal static class MeasurementList
 
     /// <summary>Messungen aus mehreren Ordnern (Messordner und Ersatzordner), die neuesten zuerst.</summary>
     public static List<MeasurementEntry> Read(string[] folders, int max = 30) =>
-        folders.Distinct(StringComparer.OrdinalIgnoreCase)
+        folders.Select(f => Path.TrimEndingDirectorySeparator(Path.GetFullPath(f)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .SelectMany(f => Read(f, max))
             .OrderByDescending(e => e.File, StringComparer.OrdinalIgnoreCase)
             .Take(max)

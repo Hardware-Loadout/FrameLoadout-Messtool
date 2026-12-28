@@ -103,7 +103,7 @@ The method and more runs are in [Gegenprobe.md](Gegenprobe.md) (German).
 - **Games:** Cyberpunk 2077, Resident Evil Requiem, Assassin's Creed Shadows, Rocket League, Crimson Desert
 - **Frame count equal to the driver's count:** Cyberpunk 2077, Assassin's Creed Shadows (with and without FSR frame
   generation), Crimson Desert, and a 32-bit DirectX 11 test window with VSync
-- **222 automated tests** for the calculation, the file formats, the settings, the cross-check and both languages
+- **Automated tests** for the calculation, the file formats, the settings, the cross-check and both languages
 
 **Not tested yet:** other cards, Windows 10, Vulkan and OpenGL games, CPU power on AMD processors. Reports are welcome.
 

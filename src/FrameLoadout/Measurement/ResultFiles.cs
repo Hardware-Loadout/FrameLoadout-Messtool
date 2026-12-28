@@ -51,6 +51,30 @@ internal static class ResultFiles
         }
     }
 
+    /// <summary>
+    /// Ordner für den Knopf „Ordner“: der, in dem Messungen landen. Das ist der Ersatzordner, sobald sich im
+    /// Messordner nicht speichern lässt – auch wenn es ihn gibt, er aber schreibgeschützt ist.
+    /// </summary>
+    internal static string FolderToOpen(string folder, string fallback) =>
+        CanSaveIn(folder) || !Directory.Exists(fallback) ? folder : fallback;
+
+    /// <summary>Probiert es mit einer leeren Datei aus, die Windows beim Schließen gleich wieder löscht.</summary>
+    private static bool CanSaveIn(string folder)
+    {
+        try
+        {
+            Directory.CreateDirectory(folder);
+            using var probe = new FileStream(Path.Combine(folder, Path.GetRandomFileName()), FileMode.CreateNew,
+                FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            Log.Info("Im Messordner lässt sich nicht speichern: " + ex.Message);
+            return false;
+        }
+    }
+
     /// <summary>Reste eines abgebrochenen Speicherns entfernen, damit die Messung nicht doppelt in der Liste steht.</summary>
     private static void TryDelete(string path)
     {

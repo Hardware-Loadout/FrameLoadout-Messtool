@@ -86,7 +86,7 @@ Beide Programme liefen gleichzeitig, Spiel Cyberpunk 2077. Mehr dazu in [Gegenpr
 - **Spiele:** Cyberpunk 2077, Resident Evil Requiem, Assassin's Creed Shadows, Rocket League, Crimson Desert
 - **Gleich viele Bilder wie beim Grafiktreiber:** Cyberpunk 2077, Assassin's Creed Shadows (mit und ohne FSR Frame
   Generation), Crimson Desert und ein 32-Bit-Testfenster (DirectX 11 mit VSync)
-- **222 automatische Tests** für Rechnung, Dateiformate, Einstellungen, Gegenprobe und beide Sprachen
+- **Automatische Tests** für Rechnung, Dateiformate, Einstellungen, Gegenprobe und beide Sprachen
 
 **Noch nicht getestet:** andere Karten, Windows 10, Vulkan- und OpenGL-Spiele, CPU-Watt bei AMD-Prozessoren.
 Rückmeldungen sind willkommen.
