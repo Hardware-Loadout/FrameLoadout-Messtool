@@ -112,7 +112,7 @@ The method and more runs are in [Gegenprobe.md](Gegenprobe.md) (German).
 1. Download the ZIP from [Releases](../../releases) and unpack it, for example to `C:\FrameLoadout`.
 2. Start `FrameLoadout.exe`. .NET does not have to be installed.
 3. Windows may show "Windows protected your PC", because the program is not code-signed: *More info* → *Run anyway*.
-   If you prefer, [build it yourself](#build-it-yourself).
+   If you prefer, [check the download](#check-the-download) or [build it yourself](#build-it-yourself).
 4. Windows allows this kind of measurement only for administrators and the group *Performance Log Users*. Click the orange
    button **"Set up permission"** once, confirm the Windows prompt, then sign out and in again.
    It adds your own user to that one group and does nothing else ([source](src/FrameLoadout/Native/PerfLogPermission.cs)).
@@ -161,6 +161,18 @@ Loadout listens to it. GPU values come from libraries that the NVIDIA or AMD dri
 - With frame generation, the *displayed* frames are counted, including the generated ones.
 - With several graphics cards in one PC, the first one is read. Intel cards: FPS only.
 - Windows, 64-bit.
+
+## Check the download
+
+Versions after 0.9.1 are built by GitHub directly from the source code in this repository
+([how](.github/workflows/release.yml)), not on a private PC. GitHub signs a proof of that. You can check it with the
+[GitHub CLI](https://cli.github.com), using the name of the ZIP you downloaded:
+
+```powershell
+gh attestation verify FrameLoadout-Messtool-VERSION.zip --repo Hardware-Loadout/FrameLoadout-Messtool
+```
+
+This proves where the file came from. It does not replace a code-signing certificate, so Windows may still show its warning.
 
 ## Build it yourself
 

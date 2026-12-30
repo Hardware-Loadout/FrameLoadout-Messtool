@@ -1,0 +1,51 @@
+name: Release
+
+# Pushing a version tag (v1.2.3) builds the ZIP here on GitHub from exactly that commit. The attestation proves it:
+# anyone can check that the downloaded file came out of this workflow. The release stays a draft until it is
+# published by hand.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  release:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the draft release
+      id-token: write # sign the attestation
+      attestations: write # store the attestation
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Check that the tag matches the version of the app
+        run: |
+          $version = dotnet msbuild src/FrameLoadout/FrameLoadout.csproj -getProperty:Version
+          if ($env:TAG -cne "v$version") { throw "Tag $env:TAG does not match version $version." }
+      - name: Build the ZIP
+        run: ./weitergeben.ps1
+      - name: Attest where the ZIP came from
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: Weitergeben/*.zip
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-Item Weitergeben/*.zip
+          gh release create $env:TAG $zip.FullName --repo $env:GITHUB_REPOSITORY --draft --verify-tag `
+            --title "Frame Loadout $($env:TAG.Substring(1))" --notes "Built by GitHub from commit $env:GITHUB_SHA."
+          if ($LASTEXITCODE -ne 0) { throw 'Creating the release failed.' }

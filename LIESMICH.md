@@ -96,6 +96,8 @@ Rückmeldungen sind willkommen.
 ## Starten
 
 1. ZIP entpacken und `FrameLoadout.exe` doppelklicken. Windows warnt evtl., weil das Programm nicht signiert ist.
+   Versionen nach 0.9.1 baut GitHub direkt aus diesem Quelltext. Mit `gh attestation verify` lässt sich das nachprüfen,
+   der Befehl steht in der [README](README.md#check-the-download).
 2. Es öffnet sich das Hauptfenster: Live-Werte in der Mitte, rechts die letzten Messungen („Öffnen“ zeigt die
    Textdatei, „Kopieren“ legt die Werte in die Zwischenablage), links Overlay, Statusfenster und Einstellungen.
 3. Minimieren schickt das Programm in den **Infobereich der Taskleiste** (unten rechts, Programmsymbol).
